@@ -1,0 +1,201 @@
+{
+  "site_url": "https://njangionchain.com/",
+  "hostname": "njangionchain.com",
+  "discovered_at": "2026-03-13T02:49:48.530704+00:00",
+  "pages": [
+    {
+      "url": "https://njangionchain.com/",
+      "title": "Njangi On-Chain - Secure Blockchain Savings Circles | Sui zkLogin",
+      "headings": [
+        "Welcome to Njangi On-Chain",
+        "Everything you need to manage your Njangi on the blockchain",
+        "Why Choose Njangi On-Chain?",
+        "How It Works",
+        "\ud83d\ude80 Mainnet Launch Coming Soon!",
+        "Frequently Asked Questions"
+      ],
+      "links": [
+        {
+          "label": "Learn About Savings Circles \u2192",
+          "href": "https://njangionchain.com/learn"
+        },
+        {
+          "label": "View all FAQs",
+          "href": "https://njangionchain.com/faq"
+        }
+      ],
+      "buttons": [
+        "Testnet",
+        "Mainnet",
+        "Continue with Google",
+        "Continue with Facebook",
+        "Continue with Apple",
+        "Notify Me",
+        "What is a Njangi?",
+        "How is Njangi On-Chain different?"
+      ],
+      "forms": [
+        {
+          "action": null,
+          "method": null,
+          "fields": [
+            {
+              "name": null,
+              "type": "email",
+              "placeholder": "Enter your email address"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://njangionchain.com/learn",
+      "title": "Learn About Blockchain Savings Circles | Njangi Platform Education Center",
+      "headings": [
+        "Learn About Blockchain Savings Circles",
+        "Educational Articles",
+        "Recommended Learning Path",
+        "Topics Covered",
+        "Ready to Apply What You\u2019ve Learned?"
+      ],
+      "links": [
+        {
+          "label": "Home",
+          "href": "https://njangionchain.com/"
+        },
+        {
+          "label": "Start Learning by Doing \u2192",
+          "href": "https://njangionchain.com/create-circle"
+        },
+        {
+          "label": "Browse Articles",
+          "href": "https://njangionchain.com/learn#articles"
+        },
+        {
+          "label": "Fundamentals 5 min read What is Njangi? Understanding Cameroon's Traditional Savings Circle Discover how Njangi works and how blockchain technology revolutionizes traditional Cameroon savings circles. Read Article",
+          "href": "https://njangionchain.com/learn/what-is-njangi"
+        },
+        {
+          "label": "Technology 7 min read Blockchain ROSCA The Future of Community Savings Learn how blockchain technology transforms traditional ROSCAs worldwide with smart contracts and DeFi. Read Article",
+          "href": "https://njangionchain.com/learn/blockchain-rosca"
+        },
+        {
+          "label": "Regional Focus 9 min read Tontine Blockchain Revolutionizing African Finance Explore how French African tontine traditions are digitized through blockchain for modern communities. Read Article",
+          "href": "https://njangionchain.com/learn/tontine-blockchain"
+        },
+        {
+          "label": "Cultural Traditions 8 min read Sou Sou Crypto Caribbean Savings Circles Meet Blockchain See how Caribbean and West African susu traditions embrace cryptocurrency and smart contracts. Read Article",
+          "href": "https://njangionchain.com/learn/sou-sou-crypto"
+        },
+        {
+          "label": "Browse Existing Circles",
+          "href": "https://njangionchain.com/dashboard"
+        }
+      ],
+      "buttons": [],
+      "forms": []
+    },
+    {
+      "url": "https://njangionchain.com/faq",
+      "title": "Frequently Asked Questions | Njangi On-Chain - Blockchain Savings Circles",
+      "headings": [
+        "Frequently Asked Questions",
+        "Jump to Section",
+        "Getting Started",
+        "How It Works",
+        "Security & Trust",
+        "Platform Features"
+      ],
+      "links": [
+        {
+          "label": "Home",
+          "href": "https://njangionchain.com/"
+        },
+        {
+          "label": "Learn the Basics \u2192",
+          "href": "https://njangionchain.com/learn"
+        },
+        {
+          "label": "What is Njangi? Learn about Cameroon\u2019s traditional savings circles.",
+          "href": "https://njangionchain.com/learn/what-is-njangi"
+        },
+        {
+          "label": "Blockchain ROSCA Discover the future of community savings.",
+          "href": "https://njangionchain.com/learn/blockchain-rosca"
+        },
+        {
+          "label": "Tontine Blockchain African finance meets blockchain technology.",
+          "href": "https://njangionchain.com/learn/tontine-blockchain"
+        },
+        {
+          "label": "Sou Sou Crypto Caribbean savings circles go digital.",
+          "href": "https://njangionchain.com/learn/sou-sou-crypto"
+        }
+      ],
+      "buttons": [
+        "What is a Njangi?",
+        "How do I get started with Njangi On-Chain?",
+        "How much does it cost to use Njangi On-Chain?",
+        "What currencies can I use?",
+        "How is Njangi On-Chain different from traditional savings circles?",
+        "How do smart contracts manage our savings circle?",
+        "How is the payout order determined?",
+        "What happens if someone misses a payment?",
+        "Is zkLogin secure? How does it work?",
+        "How secure are my funds?",
+        "What if a member wants to leave the circle?",
+        "What happens if the blockchain goes down?",
+        "Should I create a new circle or join an existing one?",
+        "How many people can be in a circle?",
+        "How often do I need to contribute?",
+        "Is there a mobile app?"
+      ],
+      "forms": []
+    },
+    {
+      "url": "https://njangionchain.com/",
+      "title": "Njangi On-Chain - Secure Blockchain Savings Circles | Sui zkLogin",
+      "headings": [
+        "Welcome to Njangi On-Chain",
+        "Everything you need to manage your Njangi on the blockchain",
+        "Why Choose Njangi On-Chain?",
+        "How It Works",
+        "\ud83d\ude80 Mainnet Launch Coming Soon!",
+        "Frequently Asked Questions"
+      ],
+      "links": [
+        {
+          "label": "Learn About Savings Circles \u2192",
+          "href": "https://njangionchain.com/learn"
+        },
+        {
+          "label": "View all FAQs",
+          "href": "https://njangionchain.com/faq"
+        }
+      ],
+      "buttons": [
+        "Testnet",
+        "Mainnet",
+        "Continue with Google",
+        "Continue with Facebook",
+        "Continue with Apple",
+        "Notify Me",
+        "What is a Njangi?",
+        "How is Njangi On-Chain different?"
+      ],
+      "forms": [
+        {
+          "action": null,
+          "method": null,
+          "fields": [
+            {
+              "name": null,
+              "type": "email",
+              "placeholder": "Enter your email address"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

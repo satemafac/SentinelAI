@@ -1,0 +1,92 @@
+{
+  "site_url": "http://127.0.0.1:3000/dashboard",
+  "hostname": "127.0.0.1:3000",
+  "discovered_at": "2026-03-12T01:47:44.107711+00:00",
+  "pages": [
+    {
+      "url": "http://127.0.0.1:3000/dashboard",
+      "title": "Dashboard | Sentinel QA",
+      "headings": [
+        "Start one mission. Keep every next move obvious.",
+        "Pick up where you left off"
+      ],
+      "links": [
+        {
+          "label": "Start a Test",
+          "href": "http://127.0.0.1:3000/new-test"
+        },
+        {
+          "label": "Open the Live Demo",
+          "href": "http://127.0.0.1:3000/demo"
+        },
+        {
+          "label": "Open Latest Run",
+          "href": "http://127.0.0.1:3000/run/335fdf2f7b"
+        },
+        {
+          "label": "Open Latest Run",
+          "href": "http://127.0.0.1:3000/run/9e14a63d48"
+        }
+      ],
+      "buttons": [
+        "Run Mission",
+        "Open Next.js Dev Tools"
+      ],
+      "forms": []
+    },
+    {
+      "url": "http://127.0.0.1:3000/new-test",
+      "title": "Sentinel QA",
+      "headings": [
+        "Start with the minimum the agent needs."
+      ],
+      "links": [],
+      "buttons": [
+        "Start Test",
+        "Open Next.js Dev Tools"
+      ],
+      "forms": [
+        {
+          "action": null,
+          "method": null,
+          "fields": [
+            {
+              "name": "site_url",
+              "type": "input",
+              "placeholder": "https://example.com"
+            },
+            {
+              "name": "goal",
+              "type": "textarea",
+              "placeholder": "Describe the flow in plain English."
+            },
+            {
+              "name": "stop_condition",
+              "type": "input",
+              "placeholder": "Optional. Example: billing is visible"
+            },
+            {
+              "name": null,
+              "type": "textarea",
+              "placeholder": "Example: Use demo@example.com / password123"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:3000/demo",
+      "title": "Sentinel QA",
+      "headings": [
+        "Start the live console without filling a form first."
+      ],
+      "links": [],
+      "buttons": [
+        "Launch Live Demo",
+        "Build a Custom Mission",
+        "Open Next.js Dev Tools"
+      ],
+      "forms": []
+    }
+  ]
+}

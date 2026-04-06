@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sentinel-qa-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: sentinel_qa
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: sentinel
+    volumes:
+      - sentinel-postgres:/var/lib/postgresql/data
+
+volumes:
+  sentinel-postgres:

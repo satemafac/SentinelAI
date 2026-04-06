@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Sentinel Operator Control",
+  "version": "0.1.0",
+  "description": "Manual operator handoff controls for Sentinel browser runs.",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "action": {
+    "default_title": "Sentinel Operator Control",
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' http://*:* https://*:* ws://*:* wss://*:*;"
+  }
+}

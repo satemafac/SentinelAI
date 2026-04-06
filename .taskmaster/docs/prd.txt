@@ -1,0 +1,490 @@
+# Sentinel QA - MVP Product Requirements Document
+
+## Version
+0.2 - MVP (Updated with Site Discovery Phase)
+
+## Author
+Stalanic Anu
+
+## Product Name
+Sentinel QA
+
+## 1. Product Overview
+
+Sentinel QA is an AI-guided browser testing platform that allows users to direct an AI agent to test any website, explore scenarios, and intervene in real time while watching the browser session.
+
+Instead of writing complex automation scripts, users describe a testing scenario in natural language.
+
+The AI agent will:
+
+- Explore the website to understand its structure
+- Generate a lightweight site map
+- Navigate pages and perform user actions
+- Execute test scenarios
+- Capture logs and screenshots
+- Allow the user to intervene during execution
+
+The MVP focuses strictly on core functionality.
+
+## 2. Problem Statement
+
+Website testing today typically requires:
+
+1. Manual testing
+2. Writing brittle automation scripts
+3. Maintaining complex QA frameworks
+
+These approaches are slow and expensive.
+
+Teams increasingly want a solution where they can simply say: "Test this user flow and show me what happens."
+
+However, AI browser agents often fail because they act before understanding the website structure.
+
+To solve this, Sentinel QA introduces a Site Discovery Phase before test execution.
+
+## 3. Product Vision
+
+Sentinel QA enables users to:
+
+1. Enter a website
+2. Describe a testing scenario
+3. Allow the AI agent to explore and map the website
+4. Watch the agent execute the test
+5. Intervene and steer the test in real time
+6. Receive a detailed run summary
+
+The system behaves like an AI QA copilot.
+
+## 4. Goals (MVP)
+
+The MVP must allow users to:
+
+- Direct an AI agent to test a website
+- Allow the agent to explore the site structure first
+- Watch the test run inside a browser
+- Intervene with instructions during execution
+- Receive a test summary with logs and screenshots
+
+## 5. Non-Goals (Out of Scope for MVP)
+
+The MVP will not include:
+
+- CI/CD integrations
+- Security penetration testing
+- Prebuilt edge-case packs
+- Multi-team collaboration
+- Test scheduling
+- Bug clustering with AI
+- Regression test generation
+- Mobile device testing
+- API testing
+
+These features may be introduced later.
+
+## 6. Target Users
+
+### Primary Users
+
+- Software engineers
+- QA testers
+- Startup founders
+- Product managers
+
+### Secondary Users
+
+- UX researchers
+- Security teams
+- Growth teams
+
+## 7. Core User Journey
+
+### Step 1 - Create Test Mission
+
+The user provides:
+
+- Website URL
+- Test Goal
+- Optional Credentials
+- Stop Condition
+
+Example:
+
+- Site: example.com
+- Goal: Test signup flow as new user
+- Stop condition: Stop when you reach billing page
+
+The user clicks Start Test.
+
+### Step 2 - Site Discovery Phase
+
+Before executing the test, the agent explores the website to understand its structure.
+
+Discovery responsibilities:
+
+- Visit homepage
+- Identify navigation links
+- Detect forms and inputs
+- Detect buttons and interactive elements
+- Identify important pages
+- Capture DOM metadata
+
+The goal is not full crawling, but enough context for reliable testing.
+
+### Step 3 - Site Map Generation
+
+After discovery, the system generates a site intelligence folder containing markdown files describing the site.
+
+Example structure:
+
+```text
+site_maps/
+  example.com/
+    site_map.md
+    homepage.md
+    signup.md
+    login.md
+    forms.md
+```
+
+Example `site_map.md` content:
+
+- Primary navigation: Home, Pricing, Login, Signup, Dashboard
+- Key pages:
+  - Homepage: `/` - Landing
+  - Signup: `/signup` - User registration
+  - Login: `/login` - Authentication
+- Observed forms: Signup form, Login form
+- Observed flows:
+  - Homepage -> Signup -> Dashboard
+  - Homepage -> Login -> Dashboard
+
+### Step 4 - AI Generates Execution Plan
+
+Using the site map and user goal, the system generates a structured test plan.
+
+Example:
+
+1. Open homepage
+2. Navigate to signup page
+3. Fill registration form
+4. Submit form
+5. Navigate to billing page
+
+### Step 5 - Agent Executes Browser Session
+
+A controlled browser instance launches.
+
+The AI agent performs actions including:
+
+- Navigate to pages
+- Click buttons
+- Fill forms
+- Wait for elements
+- Validate responses
+- Capture screenshots
+
+### Step 6 - Live Observation
+
+The user watches the test run in real time.
+
+The UI displays:
+
+- Live browser view
+- Agent activity log
+- Current step
+
+### Step 7 - Real-Time Intervention
+
+While the test is running, the user can send instructions.
+
+Examples:
+
+- retry with invalid email
+- ignore popup
+- use password "123"
+- navigate to pricing page
+
+The AI agent adapts execution accordingly.
+
+### Step 8 - Test Report
+
+When the run finishes, the system displays:
+
+- Mission summary
+- Step timeline
+- Screenshots
+- Errors detected
+- Execution log
+
+## 8. MVP Features
+
+### Feature 1 - Mission Input
+
+Users define a test mission with:
+
+- Website URL
+- Test Goal
+- Stop Condition
+- Optional Credentials
+
+### Feature 2 - Site Discovery Engine
+
+The system explores the website to understand its structure.
+
+Responsibilities:
+
+- Identify navigation
+- Detect key pages
+- Detect forms and inputs
+- Capture DOM metadata
+
+Artifacts are stored as markdown files.
+
+### Feature 3 - Site Map Generator
+
+Discovery results are converted into structured markdown documentation describing:
+
+- Page structure
+- Forms
+- Navigation
+- Flows
+
+This documentation guides the execution planner.
+
+### Feature 4 - Scenario Parsing
+
+The LLM converts the user's goal into structured test steps using the site map.
+
+Example:
+
+```json
+{
+  "steps": [
+    "open homepage",
+    "navigate to signup",
+    "fill form",
+    "submit",
+    "navigate to billing"
+  ]
+}
+```
+
+### Feature 5 - Browser Automation
+
+The system executes steps using Playwright.
+
+Supported actions:
+
+- Navigate
+- Click elements
+- Enter text
+- Wait for elements
+- Capture screenshots
+
+### Feature 6 - Live Run Viewer
+
+Users can observe test execution.
+
+Displays:
+
+- Live browser session
+- Current step
+- Agent logs
+
+### Feature 7 - Intervention Console
+
+Users can send commands during execution.
+
+Example:
+
+```text
+Agent running...
+
+> retry with weak password
+```
+
+### Feature 8 - Run Summary
+
+After completion, users receive:
+
+- Step results
+- Logs
+- Screenshots
+- Errors
+
+## 9. System Architecture (MVP)
+
+```text
+Frontend (Next.js)
+        |
+API Server (FastAPI)
+        |
+Agent Controller
+        |
+Site Discovery Engine
+        |
+Site Map Generator
+        |
+Execution Planner
+        |
+Browser Runner (Playwright)
+        |
+Headless Chromium
+```
+
+## 10. Data Storage
+
+The MVP uses a relational database.
+
+### missions
+
+- id
+- site_url
+- goal
+- stop_condition
+- created_at
+
+### runs
+
+- id
+- mission_id
+- status
+- started_at
+- ended_at
+
+### steps
+
+- id
+- run_id
+- step_description
+- status
+- screenshot_url
+
+## 11. Frontend Pages
+
+The MVP requires three pages.
+
+### Page 1 - Dashboard
+
+Displays:
+
+- Start New Test
+- Recent Runs
+
+### Page 2 - New Test Mission
+
+Form fields:
+
+- Website URL
+- Goal
+- Stop Condition
+
+Button:
+
+- Start Test
+
+### Page 3 - Live Test Console
+
+Layout:
+
+```text
+---------------------------------
+| Browser View                  |
+|                               |
+---------------------------------
+| Agent Log                     |
+---------------------------------
+| Intervention Input            |
+---------------------------------
+```
+
+## 12. Folder Structure
+
+```text
+sentinel-qa/
+  frontend/
+    app/
+      dashboard/
+      new-test/
+      run/
+    components/
+      BrowserViewer/
+      AgentLog/
+      InterventionInput/
+  backend/
+    api/
+      missions.py
+      runs.py
+    agents/
+      discovery_agent.py
+      planner.py
+      executor.py
+    browser/
+      playwright_runner.py
+    site_maps/
+      example.com/
+        site_map.md
+        homepage.md
+        signup.md
+    models/
+      mission.py
+      run.py
+  docker/
+```
+
+## 13. Tech Stack
+
+### Frontend
+
+- Next.js
+- TailwindCSS
+- WebSockets
+
+### Backend
+
+- FastAPI
+- Python
+
+### Browser Automation
+
+- Playwright
+
+### AI Planning
+
+- LLM (OpenAI or similar)
+
+### Database
+
+- Postgres
+
+### Storage
+
+- S3-compatible storage for screenshots
+
+## 14. Success Criteria
+
+The MVP succeeds if users can:
+
+1. Enter a website
+2. Describe a test scenario
+3. Allow the agent to explore the site
+4. Watch the AI agent run the browser
+5. Intervene during execution
+6. Review the final results
+
+## 15. MVP Development Timeline
+
+- Week 1: Mission input and backend APIs
+- Week 2: Site discovery engine
+- Week 3: Browser automation runner
+- Week 4: Live viewer, AI planning, and intervention
+
+## 16. Key Differentiator
+
+Most AI browser agents fail because they act before they understand the website.
+
+Sentinel QA introduces a discovery-first architecture:
+
+1. Explore the site
+2. Build site knowledge
+3. Execute tests with context

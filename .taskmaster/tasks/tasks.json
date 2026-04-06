@@ -1,0 +1,1536 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": "1",
+        "title": "Set up project structure and initialize repositories",
+        "description": "Create the root folder structure for Sentinel QA including frontend, backend, agents, browser, models, site_maps, and docker directories as specified in the PRD.",
+        "details": "Create sentinel-qa/ directory with subfolders: frontend/app/dashboard, frontend/app/new-test, frontend/app/run, frontend/components/BrowserViewer, frontend/components/AgentLog, frontend/components/InterventionInput, backend/api, backend/agents, backend/browser, backend/models, backend/site_maps/example.com, docker/. Initialize git repo. Use Next.js for frontend init with 'npx create-next-app@latest frontend --typescript --tailwind --eslint'. For backend, 'pip install fastapi uvicorn sqlalchemy alembic psycopg2-binary playwright openai python-dotenv'.",
+        "testStrategy": "Verify folder structure matches PRD spec using tree command or file explorer. Run 'npm run dev' in frontend and 'uvicorn main:app' in backend to ensure no immediate errors. Check git status clean.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create sentinel-qa root directory and monorepo folder structure",
+            "description": "Set up the main project root folder sentinel-qa/ with all specified subdirectories for frontend, backend, agents, browser, models, site_maps, and docker as per PRD.",
+            "dependencies": [],
+            "details": "Run mkdir -p sentinel-qa/{frontend/app/{dashboard,new-test,run},frontend/components/{BrowserViewer,AgentLog,InterventionInput},backend/{api,agents,browser,models,site_maps/example.com},docker}. Navigate into sentinel-qa/. Verify structure with tree command.",
+            "status": "pending",
+            "testStrategy": "Use tree sentinel-qa/ or ls -R to confirm all directories match PRD spec exactly, including nested frontend app pages and backend site_maps/example.com.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Initialize Next.js frontend with TypeScript, Tailwind, and ESLint",
+            "description": "Bootstrap the frontend directory using the specified create-next-app command to set up a modern React app with required configurations.",
+            "dependencies": [
+              1
+            ],
+            "details": "cd sentinel-qa/frontend && npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias '@/*'. Remove unnecessary default files in app/ to prepare for custom pages.",
+            "status": "done",
+            "testStrategy": "cd frontend && npm install && npm run dev. Verify server starts at http://localhost:3000 without errors and Tailwind styles apply to default page.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Set up Python virtual environment and install backend dependencies",
+            "description": "Create a virtual environment in backend and install FastAPI, Uvicorn, SQLAlchemy, Alembic, PostgreSQL driver, Playwright, OpenAI, and dotenv packages.",
+            "dependencies": [
+              1
+            ],
+            "details": "cd sentinel-qa/backend && python -m venv venv && source venv/bin/activate (or venv/Scripts/activate on Windows) && pip install fastapi uvicorn sqlalchemy alembic psycopg2-binary playwright openai python-dotenv && playwright install.",
+            "status": "pending",
+            "testStrategy": "pip list to verify all packages installed. Run playwright --version and python -c 'import fastapi, sqlalchemy, openai' without import errors.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Create shared environment and config files across monorepo",
+            "description": "Add .env, .env.example, .gitignore, README.md, and basic Dockerfiles to establish shared configuration and development standards.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "In sentinel-qa/ root: Create .gitignore with Node/Python/Docker ignores, .env.example with keys for DATABASE_URL, OPENAI_API_KEY, etc., README.md with setup instructions, docker/Dockerfile.frontend and docker/Dockerfile.backend.",
+            "status": "pending",
+            "testStrategy": "Verify .gitignore excludes node_modules/, __pycache__/, .env. cp .env.example .env && check all required vars listed for frontend/backend.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Configure local development workflow with scripts and Docker Compose",
+            "description": "Set up npm scripts, Python entry points, and docker-compose.yml for running frontend, backend, and database locally in development.",
+            "dependencies": [
+              2,
+              3,
+              4
+            ],
+            "details": "Frontend package.json: add dev, build, lint scripts. Backend: create main.py with basic FastAPI app and requirements.txt from pip freeze. Root docker-compose.yml with services: frontend, backend, postgres, playwright.",
+            "status": "pending",
+            "testStrategy": "docker-compose up --build. Verify all services start: frontend:3000, backend:8000, postgres accessible. No port conflicts.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "Initialize Git repository and verify complete project setup",
+            "description": "Initialize git repo, make initial commit, and run full verification to ensure structure, dependencies, and dev workflow are operational.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "details": "git init, git add ., git commit -m 'Initial project structure with frontend/backend bootstrap'. Create .github/workflows/ci.yml for basic lint/test on push.",
+            "status": "pending",
+            "testStrategy": "git status (clean), npm run dev & uvicorn backend.main:app --reload & (both no errors). tree sentinel-qa/ matches PRD. docker-compose up confirms full stack.",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-03-11T23:36:58.794Z"
+      },
+      {
+        "id": "2",
+        "title": "Configure Postgres database with enhanced schema for logs and events",
+        "description": "Set up PostgreSQL database with missions, runs, steps, run_logs, and user_interventions tables to support comprehensive event tracking.",
+        "details": "Install Postgres locally or use Docker. Create database 'sentinel_qa'. Use SQLAlchemy models: missions(id, site_url, goal, stop_condition, created_at), runs(id, mission_id, status, started_at, ended_at), steps(id, run_id, step_description, status, screenshot_url), run_logs(id, run_id, timestamp, level, message, metadata), user_interventions(id, run_id, timestamp, command, response). Implement Alembic migrations. Connection string: postgresql://user:pass@localhost/sentinel_qa. Store in .env POSTGRES_URL.",
+        "testStrategy": "Run Alembic migrations, connect via psql, verify all tables exist with correct columns. Insert sample mission, run, and log records to confirm data persistence and relationships.",
+        "priority": "high",
+        "dependencies": [
+          "1"
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Provision Local Postgres Database",
+            "description": "Install PostgreSQL locally or via Docker and create the 'sentinel_qa' database with specified connection string.",
+            "dependencies": [],
+            "details": "Use Docker command: docker run --name sentinel-postgres -e POSTGRES_DB=sentinel_qa -e POSTGRES_USER=user -e POSTGRES_PASSWORD=pass -p 5432:5432 -d postgres:15. Add POSTGRES_URL=postgresql://user:pass@localhost/sentinel_qa to .env file. Verify connection with psql.",
+            "status": "done",
+            "testStrategy": "Connect via psql using connection string, confirm database 'sentinel_qa' exists and is accessible without errors.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-12T01:21:19.853Z"
+          },
+          {
+            "id": 2,
+            "title": "Define SQLAlchemy Models for Schema",
+            "description": "Create SQLAlchemy model classes for missions, runs, steps, run_logs, and user_interventions tables with specified fields and relationships.",
+            "dependencies": [
+              1
+            ],
+            "details": "In models.py: Define Mission(id=Column(Integer, primary_key=True), site_url=String, goal=Text, stop_condition=Text, created_at=DateTime), Run(mission_id=ForeignKey('mission.id')), Step(run_id=ForeignKey('run.id'), screenshot_url=String), RunLog(run_id=ForeignKey('run.id'), metadata=JSON), UserIntervention(run_id=ForeignKey('run.id')). Use TIMESTAMP for time fields.",
+            "status": "done",
+            "testStrategy": "Import models in Python shell, inspect table definitions to confirm columns, data types, and foreign key relationships match specifications.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-12T01:21:25.242Z"
+          },
+          {
+            "id": 3,
+            "title": "Set Up and Implement Alembic Migrations",
+            "description": "Initialize Alembic if needed, autogenerate migration scripts from SQLAlchemy models, and apply migrations to create tables in database.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Run 'alembic init migrations', configure env.py with SQLAlchemy engine using POSTGRES_URL from .env. Execute 'alembic revision --autogenerate -m initial_schema', review migration file for all tables/relationships, then 'alembic upgrade head'.",
+            "status": "done",
+            "testStrategy": "Run 'alembic current' to verify head revision applied, connect via psql and list tables to confirm missions, runs, steps, run_logs, user_interventions exist.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-12T01:21:30.446Z"
+          },
+          {
+            "id": 4,
+            "title": "Insert Seed and Test Data Records",
+            "description": "Create sample data for missions, runs, steps, run_logs, and user_interventions to validate schema relationships and data persistence.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "Write seed script using SQLAlchemy session: Insert mission (site_url='example.com', goal='test', stop_condition='done'), linked run, step with screenshot_url, run_log with metadata JSON, user_intervention. Commit and query back to verify.",
+            "status": "done",
+            "testStrategy": "Query tables via SQLAlchemy or psql: SELECT * FROM missions JOIN runs ON mission_id=id LIMIT 5; Confirm foreign keys link correctly, no constraint violations, data persists after restart.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-12T01:21:35.443Z"
+          },
+          {
+            "id": 5,
+            "title": "Verify Database Schema and Functionality",
+            "description": "Connect to database, inspect all tables/columns/indexes, test queries for event tracking, and confirm connection string integration.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "Use psql: DESCRIBE each table, check foreign keys with SELECT conname FROM pg_constraint WHERE contype='f'; Test complex query joining all tables. Verify app reads POSTGRES_URL from .env correctly.",
+            "status": "done",
+            "testStrategy": "Run full verification script: Check column counts/types match models, insert/query across relationships, measure basic performance with EXPLAIN ANALYZE on sample joins.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-12T01:21:39.939Z"
+          }
+        ],
+        "updatedAt": "2026-03-12T01:21:39.939Z"
+      },
+      {
+        "id": "3",
+        "title": "Implement FastAPI backend server with CORS, WebSocket, and streaming proxy support",
+        "description": "Create core FastAPI application with database integration, CORS for Next.js, WebSocket endpoints for live updates, and streaming proxy for browser screenshots.",
+        "details": "In backend/main.py: from fastapi import FastAPI; from fastapi.middleware.cors import CORSMiddleware; app = FastAPI(); app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:3000'], allow_credentials=True). Add WebSocket endpoint /ws/{run_id} for logs/interventions. Add streaming endpoint /api/runs/{run_id}/browser-stream for MJPEG screenshot stream. Integrate SQLAlchemy session. Health check /health.",
+        "testStrategy": "Start server with uvicorn main:app --reload. Test CORS with curl from localhost:3000 origin. Connect WebSocket client to ws://localhost:8000/ws/test, send/receive messages. Test streaming endpoint returns proper MJPEG headers. Verify /health returns 200.",
+        "priority": "high",
+        "dependencies": [
+          "1",
+          "2"
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Bootstrap FastAPI application with CORS middleware",
+            "description": "Initialize FastAPI app in backend/main.py and configure CORS middleware for Next.js frontend integration.",
+            "dependencies": [],
+            "details": "Import FastAPI and CORSMiddleware. Create app = FastAPI(). Add middleware with allow_origins=['http://localhost:3000'], allow_credentials=True, allow_methods=['*'], allow_headers=['*']. Follow best practices for modular structure from search results.",
+            "status": "done",
+            "testStrategy": "Start uvicorn backend.main:app --reload. Test CORS headers with curl -H 'Origin: http://localhost:3000' http://localhost:8000/health.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-12T01:21:51.051Z"
+          },
+          {
+            "id": 2,
+            "title": "Implement settings and configuration loading",
+            "description": "Create Pydantic settings management system for environment-based configuration using core/config.py.",
+            "dependencies": [
+              1
+            ],
+            "details": "Use Pydantic BaseSettings for loading DATABASE_URL, LLM_PROVIDER, etc. from .env. Integrate into main.py. Ensures clean configuration management as recommended in FastAPI best practices.",
+            "status": "done",
+            "testStrategy": "Verify settings load correctly by printing config values on startup. Test with different .env files for dev/prod.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-12T01:21:55.060Z"
+          },
+          {
+            "id": 3,
+            "title": "Integrate SQLAlchemy database session with dependency injection",
+            "description": "Set up database connection and session management with DI for all endpoints in db/session.py.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Create engine from settings.DATABASE_URL. Implement get_db dependency using lifespan events for session management. Follow dependency injection best practices for clean, testable code.",
+            "status": "done",
+            "testStrategy": "Inject db session into a test endpoint, verify session is available and closes properly after request.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-12T01:21:59.571Z"
+          },
+          {
+            "id": 4,
+            "title": "Add health check and basic mission routes",
+            "description": "Implement /health endpoint and foundational /api/missions routes with database integration.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "Create GET /health returning {'status': 'healthy'}. Add POST /api/missions, GET /api/missions using get_db dependency. Use APIRouter for clean organization per FastAPI structure best practices.",
+            "status": "done",
+            "testStrategy": "curl http://localhost:8000/health expects 200. Test mission endpoints with valid/invalid payloads.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-12T01:25:09.390Z"
+          },
+          {
+            "id": 5,
+            "title": "Implement WebSocket connection manager and /ws/{run_id} endpoint",
+            "description": "Create WebSocket manager class and endpoint for real-time logs and interventions.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "In core/websocket.py: Define ConnectionManager with broadcast, connect, disconnect methods. Add @app.websocket('/ws/{run_id}') handling client connections, active_connections dict keyed by run_id.",
+            "status": "done",
+            "testStrategy": "Use wscat -c ws://localhost:8000/ws/test-run. Send/receive JSON messages {'type': 'log', 'message': 'test'}. Verify multiple clients receive broadcasts.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "Implement streaming proxy endpoint for browser screenshots",
+            "description": "Add /api/runs/{run_id}/browser-stream endpoint serving MJPEG screenshot stream.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "details": "Use StreamingResponse with media_type='multipart/x-mixed-replace; boundary=frame'. Connect to internal screenshot source (temp files or Playwright stream). Add proper headers: Content-Type, Cache-Control: no-cache. Validate run_id exists.",
+            "status": "done",
+            "testStrategy": "curl http://localhost:8000/api/runs/test/browser-stream. Verify MJPEG headers and continuous frame stream. Test with browser img src=endpoint.",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-03-12T01:25:09.390Z"
+      },
+      {
+        "id": "4",
+        "title": "Develop Mission CRUD APIs",
+        "description": "Implement FastAPI endpoints for creating, listing, and retrieving test missions (Feature 1).",
+        "details": "In backend/api/missions.py: POST /missions (site_url, goal, stop_condition), GET /missions, GET /missions/{id}. Use Pydantic models matching DB schema. Return mission with id. Store in Postgres. Optional credentials field if added later.",
+        "testStrategy": "Use Postman/Swagger UI: POST valid mission, verify 201 and DB insert. GET /missions lists all. GET single by id returns correct data. Test invalid inputs return 422.",
+        "priority": "high",
+        "dependencies": [
+          "3"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-03-12T01:43:07.360Z"
+      },
+      {
+        "id": "5",
+        "title": "Build Next.js Dashboard page",
+        "description": "Create Dashboard page displaying 'Start New Test' button and Recent Runs list (Frontend Page 1).",
+        "details": "In app/dashboard/page.tsx: Fetch recent missions/runs from /api/missions. Use TailwindCSS grid. Button links to /new-test. List runs with status, site_url, started_at. Use SWR or React Query for data fetching.",
+        "testStrategy": "npm run dev, navigate localhost:3000/dashboard. Verify button navigates to /new-test. Mock API returns runs, confirm list renders. Responsive on mobile.",
+        "priority": "medium",
+        "dependencies": [
+          "1",
+          "4"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-03-12T02:28:41.787Z"
+      },
+      {
+        "id": "6",
+        "title": "Build New Test Mission form page",
+        "description": "Create form for Website URL, Test Goal, Stop Condition with Start Test button (Frontend Page 2).",
+        "details": "In app/new-test/page.tsx: Form with inputs for site_url, goal, stop_condition. On submit POST to /api/missions, redirect to /run/{mission_id}. Tailwind form styling. Validation: URL format, non-empty fields. Display loading state.",
+        "testStrategy": "Fill form with valid data, submit, verify POST request and redirect. Invalid URL shows error. Form accessible with keyboard.",
+        "priority": "high",
+        "dependencies": [
+          "1",
+          "4",
+          "5"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-03-12T10:06:00.000Z"
+      },
+      {
+        "id": "7",
+        "title": "Implement Site Discovery Engine",
+        "description": "Build discovery_agent.py to explore website: visit homepage, find nav links, forms, buttons (Feature 2).",
+        "details": "Use Playwright sync_api. Launch browser, goto site_url, extract: nav links (a[href]), forms, inputs, buttons. Capture page screenshot, DOM outerHTML summary. Limit to 3-5 pages depth. Store raw data as JSON. Endpoint POST /missions/{id}/discover triggers this.",
+        "testStrategy": "POST /missions/1/discover with example.com. Verify extracts nav/forms. Check playwright browser launches/closes cleanly. No infinite loops.",
+        "priority": "high",
+        "dependencies": [
+          "3"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-03-12T01:48:26.556Z"
+      },
+      {
+        "id": "8",
+        "title": "Implement Site Map Generator with structured metadata",
+        "description": "Convert discovery data to markdown files with YAML frontmatter in site_maps/{domain}/ (Feature 3).",
+        "details": "In backend/agents/site_map_generator.py: From discovery JSON, generate site_map.md with YAML frontmatter containing structured metadata (pages, forms, navigation_paths, key_elements). Include nav, key pages, forms, flows in markdown body. Individual page md files with frontmatter (url, title, form_count, link_count, key_elements). Use domain from site_url. Write to filesystem backend/site_maps/{domain}/. Structured format improves LLM parsing reliability.",
+        "testStrategy": "Run after discovery, verify markdown files created with valid YAML frontmatter. Parse frontmatter programmatically to confirm structure. site_map.md has correct sections and metadata.",
+        "priority": "high",
+        "dependencies": [
+          "7"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-03-12T01:47:55.550Z"
+      },
+      {
+        "id": "9",
+        "title": "Implement Execution Planner with provider-agnostic LLM integration",
+        "description": "Use LLM to generate structured test plan JSON from mission goal + site map with frontmatter (Feature 4).",
+        "details": "In backend/agents/planner.py: Read site_map.md files and parse YAML frontmatter for structured data. Create provider-agnostic LLM interface supporting OpenAI, Anthropic, or local models. Prompt with structured site data: 'Using this site metadata {frontmatter} and map {content}, create steps for goal: {goal}'. Output JSON {steps: [{action, target, description}]}. Store plan in runs table. Use environment variables for LLM provider selection.",
+        "testStrategy": "Mock site map with frontmatter + goal='test signup', verify JSON output has logical steps array with structured actions. Test multiple LLM providers if available. Test edge case empty goal returns error.",
+        "priority": "high",
+        "dependencies": [
+          "4",
+          "8"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-03-12T01:58:09.750Z"
+      },
+      {
+        "id": "10",
+        "title": "Implement Playwright Browser Runner with screenshot streaming",
+        "description": "Execute test steps in browser, capture screenshots for streaming, log actions with persistence (Feature 5).",
+        "details": "In backend/browser/playwright_runner.py: async def run_steps(plan): playwright.launch(headless=False), for step in steps: page.goto/click/fill/wait/screenshot. Capture screenshots at regular intervals for MJPEG stream. Save screenshots to temp, upload S3 later. Update steps table and run_logs table with detailed action logs. Handle stop_condition and user interventions via WebSocket.",
+        "testStrategy": "Run sample plan on example.com, verify browser actions and screenshot capture. Check steps table and run_logs updated with detailed entries. Verify screenshot stream data available for proxy endpoint.",
+        "priority": "high",
+        "dependencies": [
+          "7",
+          "9"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-03-12T02:15:00.819Z"
+      },
+      {
+        "id": "11",
+        "title": "Build Live Test Console with streaming browser view, logs, and intervention",
+        "description": "Create /run/{id} page with live browser MJPEG stream, agent log stream, intervention input (Frontend Page 3, Features 6-7).",
+        "details": "app/run/[id]/page.tsx: Replace iframe with img tag consuming MJPEG stream from /api/runs/{id}/browser-stream. WebSocket to /ws/{run_id} for real-time logs and interventions. Intervention: input sends to WS with type 'user_intervention'. Display run_logs from database and live WS updates. Tailwind 3-column layout: browser view, logs panel, intervention controls. Use useWebSocket hook.",
+        "testStrategy": "Start run, navigate /run/1. Verify img shows live browser screenshots via MJPEG stream. Send WS log message, appears in log panel. Type intervention, sends via WS and persists to user_interventions table.",
+        "priority": "high",
+        "dependencies": [
+          "6",
+          "10"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-03-12T02:20:02.846Z"
+      },
+      {
+        "id": "12",
+        "title": "Implement Run Controller/Orchestrator and complete Run APIs",
+        "description": "Build run orchestrator for discovery->sitemap->planning->execution flow, complete runs APIs, S3 integration, and test summary (Feature 8).",
+        "details": "backend/controllers/run_orchestrator.py: Coordinate full pipeline - discovery_agent -> site_map_generator -> planner -> playwright_runner. Handle state transitions, error recovery, user interventions. backend/api/runs.py: POST /runs/{mission_id}/start (triggers orchestrator), GET /runs/{id}, GET /runs/{id}/summary, GET /runs/{id}/logs. Use boto3 for S3 upload screenshots. Summary: timeline from run_logs, errors, screenshots grid, user interventions. Update runs status throughout pipeline.",
+        "testStrategy": "Full E2E: Create mission -> start run -> verify orchestrator executes discovery/sitemap/planning/execution in sequence. Check run_logs and user_interventions populated. Verify summary page shows complete timeline, logs, screenshots, errors. S3 bucket has files.",
+        "priority": "high",
+        "dependencies": [
+          "4",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2026-03-12T02:28:17.946Z"
+      },
+      {
+        "id": "13",
+        "title": "Build MVP Vertical Slice Demo with Hardcoded Browser Automation",
+        "description": "Create a minimal viable product demo that validates the riskiest technical path by implementing a hardcoded run that launches Playwright, streams browser screenshots, emits logs over WebSocket, and accepts user interventions without discovery or planning dependencies.",
+        "details": "In backend/mvp/demo_runner.py: Create hardcoded demo that launches Playwright browser on a fixed site (e.g., example.com), captures screenshots at 1-second intervals for MJPEG streaming, emits structured logs over WebSocket (/ws/demo), and accepts simple user intervention commands ('pause', 'resume', 'click', 'type'). In backend/api/demo.py: Add POST /demo/start endpoint that triggers demo_runner. Frontend: Create /demo page with live MJPEG stream from /api/demo/browser-stream, WebSocket connection for logs, and intervention input form. Use hardcoded sequence: navigate to site, take screenshot, wait, scroll down, take screenshot, wait for user input. Implement basic intervention handling: pause execution, resume, or execute simple commands. Focus on proving the live browser console works end-to-end with real-time feedback loop. No database persistence required - keep state in memory. Use asyncio for concurrent screenshot capture and WebSocket communication.",
+        "testStrategy": "Start FastAPI server and navigate to /demo page. Click 'Start Demo' button and verify Playwright browser launches with example.com. Confirm MJPEG stream shows live browser screenshots updating every second in frontend. Verify WebSocket connection displays real-time logs of browser actions. Test user interventions: send 'pause' command and confirm browser stops, send 'resume' and verify continuation. Test 'click' and 'type' commands work on page elements. Verify browser console shows in real-time without lag. Check that demo runs completely independent of discovery, sitemap, or planning components. Confirm clean teardown when demo ends.",
+        "status": "done",
+        "dependencies": [
+          "1",
+          "3"
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create hardcoded Playwright demo runner",
+            "description": "Implement the core demo_runner.py with hardcoded Playwright sequence on example.com including navigation, scrolling, and screenshot capture.",
+            "dependencies": [],
+            "details": "In backend/mvp/demo_runner.py: Use async_playwright to launch browser (headless=False), create page, goto('https://example.com'), page.screenshot(), page.evaluate('window.scrollTo(0, document.body.scrollHeight)'), capture screenshots every second. Structure as async main() function with hardcoded steps[1][2].",
+            "status": "done",
+            "testStrategy": "Run demo_runner.py standalone: verify browser launches, navigates to example.com, scrolls, captures screenshots to temp files without errors.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Implement WebSocket server for logs and interventions",
+            "description": "Add WebSocket endpoint (/ws/demo) in demo_runner to emit structured JSON logs and handle user commands like 'pause', 'resume', 'click', 'type'.",
+            "dependencies": [
+              1
+            ],
+            "details": "Use asyncio-websockets: broadcast logs {'type': 'action', 'data': 'navigated to example.com'}, queue for commands. Integrate with demo_runner loop: check intervention_queue before each step, pause/resume with asyncio.Event[1].",
+            "status": "done",
+            "testStrategy": "Connect websocket-client to ws://localhost:8000/ws/demo, send {'command': 'pause'}, verify demo pauses; send 'resume', verify continues.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Add MJPEG screenshot streaming endpoint",
+            "description": "Create /api/demo/browser-stream endpoint that serves MJPEG stream of screenshots captured every 1 second from the demo runner.",
+            "dependencies": [
+              1
+            ],
+            "details": "In backend/api/demo.py: Use FastAPI StreamingResponse, generate MJPEG headers (multipart/x-mixed-replace), yield JPEG bytes from shared screenshot buffer updated by demo_runner asyncio loop[1][2].",
+            "status": "done",
+            "testStrategy": "curl http://localhost:8000/api/demo/browser-stream, verify continuous MJPEG stream with updating example.com screenshots.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Implement POST /demo/start API endpoint",
+            "description": "Add FastAPI POST /demo/start endpoint that triggers the demo_runner asynchronously and returns demo session ID.",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "In backend/api/demo.py: @app.post('/demo/start'), asyncio.create_task(run_demo()), return {'session_id': 1, 'ws_url': '/ws/demo', 'stream_url': '/api/demo/browser-stream'}. Ensure single concurrent demo[1].",
+            "status": "done",
+            "testStrategy": "POST /demo/start with curl, verify 200 response with URLs, check uvicorn logs show demo_runner task started.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Build frontend /demo page with MJPEG and WebSocket",
+            "description": "Create Next.js /demo page.tsx with live MJPEG stream, WebSocket log display, and intervention form (pause/resume/click/type inputs).",
+            "dependencies": [
+              4
+            ],
+            "details": "Use <img src='/api/demo/browser-stream'/> for stream, useWebSocket hook for logs display in real-time list, form with buttons sending JSON commands over WS. TailwindCSS for responsive layout.",
+            "status": "done",
+            "testStrategy": "npm run dev, navigate /demo, click Start (triggers /demo/start), verify stream shows live screenshots, logs appear, pause button stops actions.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "Integrate intervention handling and end-to-end test",
+            "description": "Wire interventions to change browser behavior (pause/resume/click coordinates/type text) and verify full demo loop works.",
+            "dependencies": [
+              2,
+              5
+            ],
+            "details": "In demo_runner: on 'pause' set event.clear(), 'resume' event.set(), 'click' page.click(x,y), 'type' page.type(selector, text). Add stop after 30s or 'stop' command. Test full flow.",
+            "status": "done",
+            "testStrategy": "Start full stack (uvicorn + npm dev), /demo page: start demo, verify stream/logs, send 'pause' (stream freezes), 'scroll' command (page scrolls), 'resume', confirm end-to-end with a manual browser pass.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-12T10:04:45.457Z"
+          }
+        ],
+        "updatedAt": "2026-03-12T10:04:45.457Z"
+      },
+      {
+        "id": "14",
+        "title": "Add model-backed browser agent with per-run user API keys",
+        "description": "Allow each mission run to accept a user-supplied provider, model, and API key for planning, and execute with a general browser-agent loop instead of only the deterministic planner.",
+        "details": "Extend mission launch payloads to accept planner_provider, planner_model, planner_api_key, and execution_mode without persisting secrets. Use the selected provider and key for planning, surface provider/model in the live console, and add a browser-agent loop that observes the current page, asks the model for the next action, and executes open/click/type/scroll/wait actions through Playwright. Keep the heuristic path available as fallback.",
+        "testStrategy": "Verify mission form can submit provider/model/key fields, backend resolves browser_agent mode for model-backed runs, compileall/lint/build succeed, and smoke-test that a run resolves into browser-agent mode with a non-persisted API key.",
+        "status": "done",
+        "dependencies": [
+          "9",
+          "10",
+          "12"
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Add per-run planner configuration payloads and runtime state",
+            "description": "Accept provider/model/key per mission run and carry them through orchestration without storing the API key in the database.",
+            "dependencies": [],
+            "details": "Update backend schemas, mission launch endpoints, orchestrator, and in-memory run state so the selected provider/model drive planning and browser-agent execution while only provider/model are surfaced in stored run metadata.",
+            "status": "done",
+            "testStrategy": "Create a run with provider/model/key overrides and verify the in-memory run resolves browser_agent mode and planner metadata correctly.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Implement iterative browser-agent loop on top of Playwright",
+            "description": "Add a model-backed loop that reads the current page, selects the next action, and executes it through the existing Playwright runner.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create a browser agent module for OpenAI/Anthropic-backed next-action decisions and extend the Playwright runner to collect page context plus execute open/click/type/scroll/wait decisions until finish or budget exhaustion.",
+            "status": "done",
+            "testStrategy": "Run backend compile checks and a focused smoke check that the runner resolves into browser_agent mode with the selected provider/model.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Expose planner and browser-agent controls in the mission UI",
+            "description": "Add a low-friction advanced section for provider/model/API key input and show the active planner/mode in the live console.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Update the new mission page with a single advanced panel for provider/model/API key, auto-select browser-agent mode when a real provider is supplied, and show planner/mode in the run console.",
+            "status": "done",
+            "testStrategy": "Run frontend lint/build and verify the mission form includes provider/model/key fields and the run console reflects planner/mode metadata.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Persist agent settings locally for repeat runs",
+            "description": "Remember the last-used provider, model, and API key in browser local storage so users do not need to re-enter them on every mission.",
+            "dependencies": [
+              3
+            ],
+            "details": "Load saved planner provider/model/key from localStorage on the new mission page, save updates automatically after hydration, and provide a clear action so the user can wipe saved agent settings on a shared machine.",
+            "status": "done",
+            "testStrategy": "Run frontend lint/build and verify the new mission page restores the saved provider/model/key after reload and allows clearing them from the UI.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Rebalance the live console toward the browser feed",
+            "description": "Give the live browser the dominant desktop column, keep agent activity visible beside it, and show the newest activity at the top of the log.",
+            "dependencies": [
+              3
+            ],
+            "details": "Move the browser viewer and right-side operator rail into a shared desktop grid so the browser uses the larger column, keep the intervention controls stacked under agent activity, and reverse the rendered log order so the latest update is the first thing the user sees.",
+            "status": "done",
+            "testStrategy": "Run frontend lint/build and verify the live run page renders browser and activity side-by-side on desktop with newest log entries shown first.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "Add a rerun action to the live run page",
+            "description": "Let users start the same mission again directly from the run page without going back through the new mission form.",
+            "dependencies": [
+              3,
+              4
+            ],
+            "details": "Include mission_id in the run snapshot, add a Run again button to the live console header, reuse locally saved agent settings when rerunning model-backed missions, and recover mission_id from the run summary when the live snapshot comes from an older backend process so the button does not stay blocked.",
+            "status": "done",
+            "testStrategy": "Run backend compile checks plus frontend lint/build, then verify the run page can launch a fresh run for the same mission from the header button.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 7,
+            "title": "Move steer-agent controls into the top step area",
+            "description": "Put the live intervention controls alongside the top guidance cards so users can act immediately without searching the lower right rail.",
+            "dependencies": [
+              5
+            ],
+            "details": "Convert the intervention panel into a compact step-card variant, place it in the top three-card row as the third action area, and remove the duplicate lower-right intervention panel so the main browser and log columns stay cleaner.",
+            "status": "done",
+            "testStrategy": "Run frontend lint/build and verify the run page shows the steer-agent controls in the top step section while the lower content area contains only the browser and activity log.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 8,
+            "title": "Refactor the run page into a cleaner operator layout",
+            "description": "Remove the uneven card stack and replace it with a compact header plus one coherent control bar above the browser and activity columns.",
+            "dependencies": [
+              7
+            ],
+            "details": "Compress the run header into a two-column summary, replace the mismatched watch/read/steer row with a single Live Controls bar, and start the browser-plus-log work area immediately after so the page reads as one clear operating surface instead of several competing blocks.",
+            "status": "done",
+            "testStrategy": "Run frontend lint/build and verify the run page hierarchy reads as header, controls, then browser plus activity without large dead zones or uneven top cards.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 9,
+            "title": "Make the live browser feed fill the viewport card",
+            "description": "Switch the live browser from a conservative fit mode to a full-bleed viewport treatment so the page content uses the entire browser section.",
+            "dependencies": [
+              8
+            ],
+            "details": "Reduce the browser card padding, let the feed container use the full available height, and change the image fit mode from contain to cover so the visible browser content fills the panel instead of floating inside extra whitespace.",
+            "status": "done",
+            "testStrategy": "Run frontend lint/build and verify the browser feed visually fills the live browser card without leaving large inset margins.",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-03-14T16:45:07.342Z"
+      },
+      {
+        "id": "15",
+        "title": "Enhance Live Control System for Reliable Operator Intervention and Agent Recovery",
+        "description": "Complete the live control feature to enable reliable operator intervention during active runs with trustworthy feedback, robust websocket communication, and intelligent agent recovery mechanisms using the existing Sentinel QA codebase.",
+        "status": "done",
+        "dependencies": [
+          "11",
+          "13",
+          "14"
+        ],
+        "priority": "high",
+        "details": "Enhance the existing intervention command flow that currently runs through backend/api/runs.py, backend/controllers/demo_runner.py, backend/schemas.py, and frontend/lib/types.ts so live controls can move from raw string commands to a more structured protocol without breaking the current WebSocket path at /ws/{run_id}. Improve the websocket acknowledgment path with connection health monitoring, automatic reconnection, richer ACK states, and state synchronization in frontend/components/run-console.tsx. Enhance MJPEG browser stream health monitoring in backend/controllers/demo_runner.py and backend/browser/playwright_runner.py with stale-frame detection and frontend fallbacks in frontend/components/browser-viewer/browser-viewer.tsx. Update frontend/components/intervention-input/intervention-input.tsx with guided command entry and better feedback. Extend backend/persistence.py and run snapshot state for intervention history and execution outcomes. Continue hardening backend/agents/browser_agent.py and backend/browser/playwright_runner.py so agent failures can recover, defer to operator intervention, or change course cleanly.",
+        "testStrategy": "Start a live run and verify structured intervention commands (pause/resume/navigate/click/type) execute correctly with immediate visual feedback in MJPEG browser stream. Test websocket reliability by simulating network interruptions and verifying automatic reconnection with state sync. Validate intervention command builder UI generates correct commands and displays real-time execution status. Test agent recovery by triggering various error conditions and verifying intelligent recovery strategies in browser_agent.py. Verify MJPEG stream health monitoring detects issues and provides appropriate fallback UI. Test operator/agent coordination by sending interventions during active agent execution.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Enhance Intervention String Parser and Command Schemas",
+            "description": "Extend the existing WebSocket intervention command flow to support structured commands and shared schemas across backend and frontend.",
+            "dependencies": [],
+            "details": "Define shared intervention command shapes in backend/schemas.py and frontend/lib/types.ts, then add a normalization layer around the existing string-based WebSocket commands handled by backend/controllers/demo_runner.py. Keep backward compatibility for today's shortcuts such as pause/resume/scroll/open first link while introducing structured forms for navigate, click, type, wait, recover, and screenshot actions.",
+            "status": "done",
+            "testStrategy": "Unit test command parsing and schema validation for valid and invalid inputs, then verify the /ws/{run_id} flow rejects malformed commands and accepts both legacy shortcuts and structured commands.",
+            "updatedAt": "2026-03-14T15:47:13.140Z",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Enhance Websocket Acknowledgment Path with Health Monitoring",
+            "description": "Improve the existing websocket acknowledgment system with connection health monitoring, automatic reconnection, and message acknowledgment.",
+            "dependencies": [
+              1
+            ],
+            "details": "Enhance the websocket ack path in backend/api/runs.py and frontend/components/run-console.tsx with heartbeat-aware connection state, richer ACK/NACK responses, command lifecycle feedback, exponential backoff reconnect logic, and snapshot resynchronization after reconnect using persisted run state and intervention history.",
+            "status": "done",
+            "testStrategy": "Simulate network drops, verify reconnect within 10s with state sync from persistence layer. Test message delivery acknowledgment and heartbeat functionality.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-14T16:16:42.285Z"
+          },
+          {
+            "id": 3,
+            "title": "Refactor Live Intervention Execution in Demo Run Manager",
+            "description": "Enhance backend/controllers/demo_runner.py to process validated intervention commands and execute them through the current Playwright-backed run manager with detailed feedback.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Refactor demo_manager.handle_intervention() in backend/controllers/demo_runner.py so structured commands map cleanly onto the existing Playwright page, page lock, frame capture, and persistence flow. Add richer result payloads, action-specific validation, clearer failures, and shared helpers so manual operator actions and browser-agent actions resolve against the same execution rules where appropriate.",
+            "status": "done",
+            "testStrategy": "Mock Playwright context, test each command type executes correctly and returns expected feedback structure. Verify error cases like invalid selector are handled gracefully.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-14T16:17:31.342Z"
+          },
+          {
+            "id": 4,
+            "title": "Enhance MJPEG Browser Stream Health Monitoring",
+            "description": "Implement frame rate tracking, connection status monitoring, and fallback mechanisms in the existing MJPEG browser stream.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "Enhance backend/controllers/demo_runner.py and backend/browser/playwright_runner.py so the live stream can expose stale-frame timing, preview availability, and capture health. Update frontend/components/browser-viewer/browser-viewer.tsx with explicit stream-state UI, frame age indicators, and a safe fallback when the MJPEG stream or screenshot capture stops updating.",
+            "status": "done",
+            "testStrategy": "Simulate stream lag/drop, verify FPS drops below threshold triggers fallback UI. Test connection indicators update in real-time in browser-viewer component.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-14T16:17:39.630Z"
+          },
+          {
+            "id": 5,
+            "title": "Implement Browser Agent Recovery Loop and Operator Coordination",
+            "description": "Enhance backend/agents/browser_agent.py with recovery mechanisms, retry logic, and coordination with operator intervention commands.",
+            "dependencies": [
+              3,
+              4
+            ],
+            "details": "Add recovery loop in browser_agent.py with retry_last_action (max 3 attempts), fallback selector strategies, error state detection. Implement pause/resume coordination with operator commands, queue intervention commands during agent execution. Update run snapshot state in backend/persistence.py for recovery tracking.",
+            "status": "done",
+            "testStrategy": "Trigger agent error conditions, verify auto-retry succeeds or escalates to operator. Test operator pause/resume interrupts agent flow correctly and state is persisted.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-14T16:17:49.445Z"
+          },
+          {
+            "id": 6,
+            "title": "Enhance Frontend UX Components and End-to-End Testing",
+            "description": "Update frontend intervention components with command builder, real-time feedback, status indicators, and comprehensive E2E tests.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "details": "Update frontend/components/intervention-input/intervention-input.tsx with guided command entry, command examples, and better validation messaging. Enhance frontend/components/run-console.tsx with live execution feedback and intervention history that aligns with the richer ACK model. Update frontend/lib/types.ts with intervention command types and stream health fields. Add focused backend tests plus frontend build/lint coverage and a repeatable manual smoke script for the full intervention flow.",
+            "status": "done",
+            "testStrategy": "Run backend unit tests for the intervention protocol and execution helpers, run frontend lint/build, then perform a repeatable smoke test that starts a live run, exercises operator commands from the run console, validates reconnect behavior, and confirms operator/agent coordination end-to-end.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-14T16:17:56.714Z"
+          }
+        ],
+        "updatedAt": "2026-03-14T16:17:56.714Z"
+      },
+      {
+        "id": "16",
+        "title": "Implement Post-Completion Live Session Continuation",
+        "description": "Separate goal completion from browser session lifetime to allow operators to continue controlling successful sessions and provide new goals in the same browser context after initial goal achievement.",
+        "details": "Rework the live-run lifecycle so goal success no longer implies browser teardown. In backend/controllers/demo_runner.py, backend/schemas.py, and backend/persistence.py, introduce snapshot state that distinguishes mission outcome from session availability and lets a successful browser session stay alive for a bounded lease. Extend backend/api/runs.py and the existing /ws/{run_id} intervention protocol so operators can keep steering a completed session and submit a follow-up goal against the current page. Adapt backend/browser/playwright_runner.py and browser-agent orchestration so a new goal can restart planning from the existing browser context, reset progress accounting correctly, and preserve enough history for the operator to understand which goal phase is active. Update frontend/components/intervention-input/intervention-input.tsx, frontend/components/run-console.tsx, and frontend/lib/types.ts so completed runs stay controllable while the session is live and make explicit when the operator is ending the session.",
+        "testStrategy": "Verify a run can reach goal completion while the browser stream and websocket remain live. Confirm manual commands still execute after initial success, a new goal can be submitted from the run console and resumes on the same page, step and log history phase correctly for the new goal, and explicit session termination closes the browser and disables controls. Cover backend state transitions, websocket ack and snapshot behavior, and frontend post-completion UX with automated tests plus a repeatable smoke flow.",
+        "status": "done",
+        "dependencies": [
+          "12",
+          "15"
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Split mission outcome from session availability in runtime state and snapshots",
+            "description": "Refactor backend state so successful goal completion does not automatically mean the live browser session is over.",
+            "dependencies": [],
+            "details": "Update backend/controllers/demo_runner.py, backend/schemas.py, and backend/persistence.py so run snapshots can represent both the outcome of the current goal and whether the browser session is still operator-controllable. Preserve compatibility with the existing snapshot payloads and persisted run state so old runs still render safely.",
+            "status": "done",
+            "testStrategy": "Add unit coverage proving a run can report initial goal success while the live session remains available and the snapshot exposes the new state cleanly.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-14T19:58:52.875Z"
+          },
+          {
+            "id": 2,
+            "title": "Keep successful Playwright sessions alive with lease and explicit teardown",
+            "description": "Change the backend run lifecycle so success does not immediately trigger browser shutdown when continuation is allowed.",
+            "dependencies": [
+              1
+            ],
+            "details": "Update backend/controllers/demo_runner.py around _execute_run(), _run_script(), and _shutdown_browser() so completed runs can enter a live post-completion state, remain streamable for a bounded idle window, and terminate cleanly on operator action, timeout, stop, or hard failure.",
+            "status": "done",
+            "testStrategy": "Add integration coverage that proves the page and stream remain available after success, then close correctly when the session lease expires or the operator ends it.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-14T19:58:55.780Z"
+          },
+          {
+            "id": 3,
+            "title": "Extend live control protocol for post-completion commands and new-goal submission",
+            "description": "Support continuation operations through the existing live socket path and only add non-socket endpoints where the current architecture genuinely needs them.",
+            "dependencies": [
+              1
+            ],
+            "details": "Extend backend/api/runs.py and backend/schemas.py so /ws/{run_id} can accept explicit continuation and terminate-session messages, acknowledge them clearly, and resync snapshots after the state change. Add a separate HTTP endpoint only if the run page cannot rely on the existing websocket transport for the new-goal flow.",
+            "status": "done",
+            "testStrategy": "Add socket-flow tests that cover post-completion manual commands, new-goal submission, terminate-session actions, and the resulting ack and snapshot updates.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-14T19:58:58.521Z"
+          },
+          {
+            "id": 4,
+            "title": "Restart browser-agent planning from the current page for follow-up goals",
+            "description": "Allow the browser agent and runner to begin a fresh goal phase without losing the current browser context.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "Update backend/browser/playwright_runner.py, backend/agents/browser_agent.py, and backend/controllers/demo_runner.py so a follow-up goal can re-enter the planning loop from the current page, reset progress counters and phase labels correctly, and preserve enough prior history that the operator can still understand what happened before the retarget.",
+            "status": "done",
+            "testStrategy": "Add runner-level coverage for retargeting from the current page and verify the second goal starts with clean step accounting while keeping the original browser context.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-14T19:59:01.250Z"
+          },
+          {
+            "id": 5,
+            "title": "Unlock post-completion operator UX and add a new-goal composer",
+            "description": "Remove the blanket completed-state lock in the run console and replace it with session-aware continuation controls.",
+            "dependencies": [
+              3
+            ],
+            "details": "Update frontend/components/intervention-input/intervention-input.tsx, frontend/components/run-console.tsx, and frontend/lib/types.ts so completed runs stay manually steerable while the session is live, clearly show when the initial goal is done, provide a focused new-goal entry path, and expose an explicit end-session action instead of silently disabling controls.",
+            "status": "done",
+            "testStrategy": "Verify the UI no longer disables controls solely because the goal is completed, and add frontend coverage for the new-goal composer, end-session control, and post-completion status messaging.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-14T19:59:03.908Z"
+          },
+          {
+            "id": 6,
+            "title": "Cover the continuation lifecycle with backend, frontend, and smoke tests",
+            "description": "Add focused regression coverage so post-completion continuation does not regress into another dead-end state.",
+            "dependencies": [
+              4,
+              5
+            ],
+            "details": "Extend backend/tests/test_demo_runner.py, backend/tests/test_runs_socket.py, and any relevant frontend coverage so the full continuation flow is exercised: complete the first goal, keep the session alive, send post-completion commands, submit a new goal, verify replanning from the current page, and terminate the session explicitly.",
+            "status": "done",
+            "testStrategy": "Run the backend regression suite, frontend lint and build, and a repeatable smoke flow proving the operator can continue steering after success and later end the session deliberately.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-14T19:59:06.890Z"
+          }
+        ],
+        "updatedAt": "2026-03-14T19:59:06.890Z"
+      },
+      {
+        "id": "17",
+        "title": "Fix Post-Completion Manual Commands to Use Current Page Context",
+        "description": "Modify manual intervention commands in demo_runner.py to operate on the current live page instead of resetting to the original mission URL, with proper relative URL resolution and current-page click targeting.",
+        "details": "In backend/controllers/demo_runner.py, update the manual intervention handler to maintain current page context after goal completion. For 'open ...' commands: resolve relative URLs against the current page URL using urllib.parse.urljoin() instead of the original mission URL; treat label-like targets (e.g., 'spotify link', 'first link') as click targets on the current page rather than navigation commands; implement current-page element search for these targets using Playwright selectors. For 'open first link' specifically: prioritize links within the current page domain before falling back to external links; use page.locator('a').first() with domain filtering. Ensure the browser session state is preserved and commands execute in the live page context established by Task 16's post-completion continuation feature. Update any URL resolution logic to use page.url as the base instead of mission.site_url when the session is in post-completion state.",
+        "testStrategy": "Add regression tests in backend/tests/test_demo_runner.py to verify: manual 'open relative-path' resolves against current page URL not mission URL; 'open spotify link' searches current page for matching link text and clicks instead of navigating; 'open first link' prefers current domain links over external ones; commands execute successfully on live page after goal completion without resetting browser context. Mock a completed session scenario and test each command type to ensure proper current-page behavior.",
+        "status": "done",
+        "dependencies": [
+          "16"
+        ],
+        "priority": "high",
+        "subtasks": [],
+        "updatedAt": "2026-03-14T20:17:10.677Z"
+      },
+      {
+        "id": "18",
+        "title": "Fix Semantic Manual Commands for Post-Completion Target Resolution",
+        "description": "Update manual command handling to resolve semantic phrases like 'open the spotify list' and 'click the spotify list' to visible page elements instead of failing on strict label matching or coordinate parsing.",
+        "details": "In backend/browser/playwright_runner.py, enhance the label matching logic to support semantic target resolution: implement fuzzy text matching that searches for partial matches in visible text content, link text, button labels, and aria-labels; add fallback strategies that try multiple selector approaches (text content contains, aria-label contains, title contains) when exact matches fail; ensure the semantic matching prioritizes visible elements over hidden ones. In backend/controllers/demo_runner.py, update the legacy click handling in the manual intervention system: modify the command parser to recognize semantic phrases and route them through the enhanced Playwright label matching instead of coordinate parsing; implement proper error handling that provides meaningful feedback when semantic targets cannot be resolved; ensure commands like 'click the spotify list' search the current page context for matching elements using the improved fuzzy matching logic. Add comprehensive logging to track semantic resolution attempts and failures for debugging purposes.",
+        "testStrategy": "Create regression tests in backend/tests/test_playwright_runner.py to verify semantic label matching: test that 'spotify list' matches elements with text containing 'Spotify', 'spotify', or 'list'; verify fuzzy matching works with partial text, aria-labels, and button text; confirm visible elements are prioritized over hidden ones; test fallback behavior when no semantic matches are found. Add tests in backend/tests/test_demo_runner.py for manual command handling: verify 'open the spotify list' and 'click the spotify list' resolve to page elements instead of failing; test that semantic commands work in post-completion context; confirm proper error messages when targets cannot be resolved; validate that the enhanced parsing doesn't break existing coordinate-based commands. Test with real-world scenarios using pages that contain Spotify-related content to ensure practical functionality.",
+        "status": "done",
+        "dependencies": [
+          "17",
+          "10"
+        ],
+        "priority": "high",
+        "subtasks": [],
+        "updatedAt": "2026-03-14T20:27:30.924Z"
+      },
+      {
+        "id": "19",
+        "title": "Surface Follow-up Goal Entry in Live Controls After Goal Completion",
+        "description": "Update the frontend guided command builder to surface follow-up goal entry after goal completion, defaulting post-completion sessions to continue_goal action with visible CTA and proper reinitialization on state changes.",
+        "details": "In frontend/components/run-console/ or similar live control components, modify the guided command builder to detect when a run has reached goal completion but the session remains live (leveraging the post-completion continuation from Task 16). Add conditional rendering that shows a prominent \"Enter Follow-up Goal\" CTA button when the run status indicates completion but the browser session is still active. Update the command builder's default action selection logic to automatically set continue_goal as the default action type for post-completion sessions instead of requiring manual selection. Implement proper state reinitialization in the command builder component by adding useEffect hooks that listen for changes in goal phase, run status, and session state, ensuring the builder UI updates correctly when transitioning between goal phases or when new goals are submitted. Maintain the existing raw command input path unchanged - users should still be able to type manual commands directly without going through the guided builder. The guided builder should reinitialize its form state, clear previous inputs, and reset to the appropriate default action when the underlying run state changes. Ensure the follow-up goal entry integrates seamlessly with the existing intervention protocol and websocket communication established in Task 15.",
+        "testStrategy": "Verify that after a run reaches goal completion with an active browser session, the guided command builder displays a visible \"Enter Follow-up Goal\" CTA. Test that post-completion sessions automatically default to continue_goal action in the builder dropdown. Confirm the builder properly reinitializes when goal phase changes by submitting a follow-up goal and verifying the form resets correctly. Test state synchronization by manually changing run status/session state and confirming the builder UI updates appropriately. Validate that the raw command input path remains functional and unchanged - users can still type manual commands directly. Use existing frontend validation steps to cover the UX behavior, ensuring the follow-up goal flow integrates with current validation patterns. Test websocket communication to ensure follow-up goals are properly transmitted and acknowledged through the existing intervention protocol.",
+        "status": "done",
+        "dependencies": [
+          "16",
+          "15"
+        ],
+        "priority": "medium",
+        "subtasks": [],
+        "updatedAt": "2026-03-14T20:52:52.470Z"
+      },
+      {
+        "id": "20",
+        "title": "Instrument browser-agent decision, timing, and failure telemetry",
+        "description": "Add structured telemetry so each browser-agent run records phase timings, model decision latency, executed action details, fallback depth, stop-condition checks, and failure classifications. The goal is to make stalls, wasted budget, and trivial misses diagnosable from logs and persisted run metadata instead of inferred from screenshots.",
+        "details": "Extend run logging and persistence so every run captures discovery, planning, execution, and recovery durations; per-decision request/response timing; attempted targets and resolved selectors; stop-condition evaluation results; and normalized failure categories such as affordance-miss, timeout, hidden-element, navigation-mismatch, and budget-exhausted. Surface these fields in the live run summary and logs API so the operator can see why the agent is blocked before intervening.",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Instrument phase timings in browser-agent runner",
+            "description": "Add timing measurements for discovery, planning, execution, and recovery phases in each browser-agent run loop.",
+            "dependencies": [],
+            "details": "Use high-resolution timers to capture start/end timestamps for each phase. Store durations in a new Telemetry struct within the Run model. Log phase names and durations at DEBUG level for real-time visibility.",
+            "status": "done",
+            "testStrategy": "Unit test timer accuracy with mock phases; integration test verifies durations appear in run logs and persist to DB.",
+            "updatedAt": "2026-03-16T02:43:30.256Z",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Add model decision latency and selector resolution telemetry",
+            "description": "Capture per-decision LLM request/response timings, attempted targets, resolved selectors, and fallback depth.",
+            "dependencies": [
+              1
+            ],
+            "details": "Wrap LLM calls with timing decorators. Record prompt size, tokens generated, selector resolution path, and fallback count (0-N). Include action details like target text, coordinates, and selector string in telemetry fields.",
+            "status": "done",
+            "testStrategy": "Mock LLM responses with varying latencies; assert telemetry fields match expected values in persisted run data.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T02:43:32.508Z"
+          },
+          {
+            "id": 3,
+            "title": "Implement stop-condition checks and failure classification",
+            "description": "Log stop-condition evaluation results and classify failures into normalized categories like affordance-miss, timeout, etc.",
+            "dependencies": [
+              1
+            ],
+            "details": "Extend stop-condition evaluator to return structured results with match confidence. Define enum for failure categories (affordance-miss, timeout, hidden-element, navigation-mismatch, budget-exhausted). Auto-classify based on error patterns and context.",
+            "status": "done",
+            "testStrategy": "Test each failure category with synthetic errors; verify classification accuracy and stop-condition logging in unit tests.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T02:43:34.834Z"
+          },
+          {
+            "id": 4,
+            "title": "Extend run persistence schema for telemetry data",
+            "description": "Update database models and serialization to store all new telemetry fields in run metadata.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "Add JSONB columns to runs table for phase_timings, decisions[], failures[], stop_conditions[]. Migrate existing data. Update Pydantic models and ORM relationships. Ensure backward compatibility for existing runs.",
+            "status": "done",
+            "testStrategy": "DB migration tests; round-trip serialization validation; query performance benchmarks on large run datasets.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T02:43:37.014Z"
+          },
+          {
+            "id": 5,
+            "title": "Expose telemetry in live run summary and logs API",
+            "description": "Surface structured telemetry fields in run summary UI and logs API endpoints for operator diagnostics.",
+            "dependencies": [
+              4
+            ],
+            "details": "Enhance GET /runs/{id} and WebSocket live updates with telemetry summaries. Add query params for filtering by failure type or phase. Format logs with structured JSON output including key metrics. Update frontend components to display diagnostics.",
+            "status": "done",
+            "testStrategy": "API contract tests with telemetry payloads; end-to-end tests verify operator sees failure reasons in dashboard before intervention.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T02:43:39.160Z"
+          }
+        ],
+        "updatedAt": "2026-03-16T02:43:39.160Z"
+      },
+      {
+        "id": "21",
+        "title": "Build runtime affordance extraction for non-semantic and dynamic controls",
+        "description": "Teach the runner to identify and describe interactive controls that do not present as standard inputs or buttons, including clickable divs, overlays, search launchers, autocomplete result rows, icon-only controls, and dynamically mounted widgets.",
+        "details": "Expand the page-context and discovery layers to capture semantic selectors, pseudo-controls, visible text anchors, pointer-interactive containers, overlay states, and candidate typed-input surfaces after trigger actions. Persist confidence-ranked affordances so the executor can reference them directly instead of guessing from sparse body text. Validate the extractor against real sites such as Suiscan where the visible search control is a clickable div that opens a delayed input.",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [
+          "20"
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Expand page-context layer for semantic and non-semantic affordances",
+            "description": "Modify the page-context module to detect standard semantic selectors (inputs, buttons) alongside non-semantic elements like clickable divs, icon-only controls, and pointer-interactive containers using Playwright event listeners.",
+            "dependencies": [],
+            "details": "In discovery_agent.py or page_context.py, add queries for elements with pointer-events: auto, role='button', or aria-labels; capture visible text anchors and candidate typed-input surfaces; integrate with existing DOM summary extraction from Task 7.",
+            "status": "pending",
+            "testStrategy": "Unit test: Mock Playwright page, verify detection of <div class='search-icon'> as clickable affordance; integration test with example.com nav elements.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Implement overlay-trigger flow capture for dynamic widgets",
+            "description": "Add logic to trigger potential overlay-launchers (e.g., search icons, autocomplete rows) and capture post-trigger states including delayed inputs and dynamically mounted widgets.",
+            "dependencies": [
+              1
+            ],
+            "details": "Extend Playwright runner from Task 10: after identifying candidates, simulate hover/click, wait for overlays (500-2000ms), extract new elements via page.query_selector_all; handle states like Suiscan delayed search input.",
+            "status": "done",
+            "testStrategy": "E2E on Suiscan: Trigger visible search div, verify extraction of hidden input overlay; check for autocomplete rows post-trigger.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T11:56:32.083Z"
+          },
+          {
+            "id": 3,
+            "title": "Develop confidence ranking for extracted affordances",
+            "description": "Create a scoring system to rank affordance candidates based on heuristics like semantic match, visibility, interaction signals, and proximity to text anchors.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Define scoring: +2 for role='button', +1.5 for pointer-events and text like 'search', -1 for static divs; output JSON list sorted by confidence (0-1.0); persist top-N (e.g., 10) in run_logs or discovery artifacts.",
+            "status": "done",
+            "testStrategy": "Unit test scoring function with mock elements; verify highest confidence on icon-only search vs. decorative divs.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T11:56:38.945Z"
+          },
+          {
+            "id": 4,
+            "title": "Update discovery artifacts to persist ranked affordances",
+            "description": "Modify site discovery engine to store confidence-ranked affordances in JSON artifacts, making them accessible to orchestrator, planner, and executor without re-guessing.",
+            "dependencies": [
+              3
+            ],
+            "details": "In discovery_agent.py (Task 7), add 'affordances' key to output JSON with fields: selector, type (click/input), confidence, description; update run_orchestrator.py (Task 12) to pass to planner/execution.",
+            "status": "done",
+            "testStrategy": "Run discovery on test site, verify JSON includes ranked list; check executor references affordances directly in Playwright steps.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T11:56:44.045Z"
+          },
+          {
+            "id": 5,
+            "title": "Validate extractor against Suiscan-style delayed search UIs",
+            "description": "Test the full affordance extraction pipeline on real sites like Suiscan, confirming detection of non-semantic search launchers and post-trigger inputs.",
+            "dependencies": [
+              2,
+              4
+            ],
+            "details": "Create test suite: POST /missions/{id}/discover on Suiscan, trigger div click, validate affordance JSON captures search input; compare against manual inspection; iterate on heuristics if false positives/negatives.",
+            "status": "done",
+            "testStrategy": "Manual + automated: Run E2E discovery->execution, verify executor uses extracted affordance for search without body text guessing; measure precision/recall on 5 similar sites.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T11:56:52.504Z"
+          }
+        ],
+        "updatedAt": "2026-03-16T11:56:57.234Z"
+      },
+      {
+        "id": "22",
+        "title": "Replace brittle browser actions with deterministic intent primitives and fallback ladders",
+        "description": "Refactor clicking, typing, waiting, and navigation so the runner executes intents through deterministic primitives with explicit fallback order instead of loose fuzzy matching and ad hoc scrolling.",
+        "details": "Introduce intent-aware action executors for search, open, submit, select-result, and generic click/type operations. Each primitive should resolve high-confidence affordances first, then fall back through bounded alternatives with selector provenance recorded in telemetry. Include support for trigger-then-type flows, autocomplete result selection, keyboard submission, and direct URL fallback when the goal maps cleanly to a known route such as explorer account pages.",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [
+          "20",
+          "21"
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement Intent-Aware Action Executors",
+            "description": "Create base executor classes for search, open, submit, select-result, and generic click/type operations that resolve high-confidence affordances first.",
+            "dependencies": [],
+            "details": "In backend/browser/intent_executors.py: Define abstract IntentExecutor with resolve_affordances() method. Implement subclasses like SearchExecutor, OpenExecutor using Playwright selectors with confidence scoring based on data-testid, aria-label, text match.",
+            "status": "done",
+            "testStrategy": "Unit test each executor with mocked page, verify high-confidence selector returned first for standard inputs like 'search box'.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T12:41:08.318Z"
+          },
+          {
+            "id": 2,
+            "title": "Add Bounded Fallback Ladders to Executors",
+            "description": "Extend executors with explicit fallback chains limited to 3-5 alternatives, recording selector provenance and fallback depth in telemetry.",
+            "dependencies": [
+              1
+            ],
+            "details": "Add fallback_order list to each executor: primary (data-testid), secondary (aria-label), tertiary (text), quaternary (role). Integrate with Task 20 telemetry: log attempted_selectors, fallback_depth, final_selector_used.",
+            "status": "done",
+            "testStrategy": "Test fallback chain: mock missing primary selector, verify secondary attempted, telemetry records depth=1.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T12:41:10.406Z"
+          },
+          {
+            "id": 3,
+            "title": "Implement Trigger-Then-Type and Keyboard Submission Flows",
+            "description": "Add support for trigger-then-type patterns (click input then type) and keyboard submission (Enter key) in relevant executors.",
+            "dependencies": [
+              1
+            ],
+            "details": "In SubmitExecutor and TypeExecutor: detect triggerable inputs via onfocus handlers, implement async trigger_click_then_type(). Add keyboard_submit() with Enter key dispatch. Fallback to direct fill() if trigger fails.",
+            "status": "done",
+            "testStrategy": "Test on real form: verify trigger-then-type sequence executes, Enter submits form successfully.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T12:41:12.572Z"
+          },
+          {
+            "id": 4,
+            "title": "Build Autocomplete Result Selection Primitive",
+            "description": "Create select-result executor that handles autocomplete dropdowns with result ranking and selection.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "In SelectResultExecutor: wait for autocomplete container (.autocomplete-results), rank by text similarity to intent, select top match via click or arrow+enter. Record match_confidence in telemetry. Fallback to generic click if no autocomplete.",
+            "status": "done",
+            "testStrategy": "Test on site with autocomplete (e.g., Google search): type query, verify correct result selected from dropdown.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T12:41:14.755Z"
+          },
+          {
+            "id": 5,
+            "title": "Integrate Direct URL Fallbacks and Update Playwright Runner",
+            "description": "Add direct URL mapping for known routes (account pages) as final fallback and wire all executors into the main runner replacing brittle actions.",
+            "dependencies": [
+              2,
+              3,
+              4
+            ],
+            "details": "Create url_fallbacks dict {'account': '/explorer/account'}. In OpenExecutor, try URL if DOM affordances fail. Update playwright_runner.py run_steps(): parse step.intent, dispatch to IntentExecutorFactory.get(intent).execute(page).",
+            "status": "done",
+            "testStrategy": "End-to-end: run sample mission plan, verify intent dispatch, fallback usage logged, direct URLs hit when appropriate.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T12:41:16.765Z"
+          }
+        ],
+        "updatedAt": "2026-03-16T12:41:16.765Z"
+      },
+      {
+        "id": "23",
+        "title": "Make the run pipeline budget-aware and completion-aware",
+        "description": "Rework orchestration so discovery, planning, execution, and recovery consume explicit budgets, short-circuit when the mission is already solvable from current context, and stop immediately when completion is detected.",
+        "details": "Replace the current sequential pipeline cost model with explicit total and per-phase budgets, plus reserve time for recovery. Reuse cached discovery or skip discovery entirely when the goal can be attempted directly. Ensure stop conditions are evaluated after every meaningful action, include page-state based completion checks, and prevent the system from generating a plan only to discard it in browser-agent mode.",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [
+          "20",
+          "21",
+          "22"
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement explicit total and per-phase budgets in orchestration",
+            "description": "Replace the current sequential pipeline cost model with explicit total budgets and per-phase budgets for discovery, planning, execution, and recovery, including reserving time for recovery.",
+            "dependencies": [],
+            "details": "Modify the main run pipeline orchestrator (likely in demo_runner.py or equivalent) to accept budget parameters (total_time, discovery_budget, planning_budget, etc.) from mission config or env vars. Track elapsed time per phase using time.perf_counter(). Enforce phase budgets and total cap, halting early if exceeded. Reserve 20% of total budget for recovery phase.",
+            "status": "done",
+            "testStrategy": "Unit test budget tracking: mock phases with fixed durations, verify short-circuit when phase/total exceeded. Integration test: run full pipeline with low budget, confirm early halt and recovery reservation intact.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:00:06.246Z"
+          },
+          {
+            "id": 2,
+            "title": "Add discovery and planning short-circuit logic",
+            "description": "Implement checks to reuse cached discovery or skip discovery/planning entirely when the goal can be attempted directly from current context.",
+            "dependencies": [
+              1
+            ],
+            "details": "In the orchestrator, before discovery: check if cached site_map exists and goal matches simple patterns (e.g., direct URL/form fill). Before planning: evaluate if current page state + goal allows direct execution (e.g., visible target elements). Use lightweight LLM call or rule-based heuristic for solvability check. Skip phases and log rationale.",
+            "status": "done",
+            "testStrategy": "Test with cached site_map: verify discovery skipped, proceeds to execution. Test direct-solvable goal (e.g., 'click login button' on login page): skip both discovery/planning. Test unsolvable case: full pipeline runs.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:00:08.497Z"
+          },
+          {
+            "id": 3,
+            "title": "Integrate stop-condition checks after every meaningful action",
+            "description": "Ensure completion conditions (including page-state based checks) are evaluated after every meaningful action during execution and recovery.",
+            "dependencies": [
+              1
+            ],
+            "details": "After each Playwright action (click, fill, nav), call mission.stop_condition evaluator: combine custom stop_condition string with page-state checks (e.g., element visible/text present via page.locator). Use LLM for semantic completion check if needed. Immediate short-circuit on completion detection, marking run as succeeded.",
+            "status": "done",
+            "testStrategy": "Mock execution steps: after step 3/5, simulate stop_condition met (element appears), verify pipeline halts early. Test page-state checks: load completed page, confirm detection without actions.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:00:10.589Z"
+          },
+          {
+            "id": 4,
+            "title": "Eliminate wasted planning in browser-agent mode",
+            "description": "Prevent generating full plans only to discard them in browser-agent mode by detecting mode early and bypassing planner.",
+            "dependencies": [
+              2
+            ],
+            "details": "Add browser-agent mode flag to mission/run config. In orchestrator, if browser-agent mode: skip planner.py entirely, proceed directly to execution_agent with current context/page. Log 'browser-agent mode: planning bypassed'. Ensure execution uses current page state, not plan JSON.",
+            "status": "done",
+            "testStrategy": "Run pipeline with browser-agent=true: verify planner.py not called (mock/spy), execution starts immediately. Compare run logs/timings vs non-agent mode. Test fallback: if mode false, full planning occurs.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:00:12.689Z"
+          },
+          {
+            "id": 5,
+            "title": "Expose remaining budget information to live operator UI",
+            "description": "Add API endpoints and real-time updates to display current budget usage and remaining time across phases to the operator UI.",
+            "dependencies": [
+              1,
+              3
+            ],
+            "details": "Extend WebSocket or polling endpoint in demo_runner.py to broadcast budget_status: {total_used: X, total_remain: Y, current_phase: 'execution', phase_remain: Z, recovery_reserve: W}. Update frontend (if exists) or API docs for /runs/{id}/budget. Include short-circuit reasons in status.",
+            "status": "done",
+            "testStrategy": "Manual UI test: start run, perform actions, verify budget countdown updates live. API test: GET /runs/1/budget returns correct JSON during run. Verify reserve time preserved until end.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:00:14.789Z"
+          }
+        ],
+        "updatedAt": "2026-03-16T13:00:14.789Z"
+      },
+      {
+        "id": "24",
+        "title": "Add structured self-healing recovery loops and site-pattern playbooks",
+        "description": "Turn recovery from a generic retry loop into a structured engine that classifies failure modes, selects bounded recovery strategies, and escalates with useful context when automation still cannot proceed.",
+        "details": "Implement recovery policies for affordance misses, hidden controls, delayed overlays, stale navigation, and result-selection failures. Introduce site-pattern playbooks for repeated high-value flows such as search-driven explorers, login modals, and submit-confirm patterns. Recovery attempts should mutate strategy deliberately, respect remaining budget, and emit operator-facing context describing what was tried and why the next recovery step was chosen.",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [
+          "20",
+          "21",
+          "22",
+          "23"
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement failure mode classification engine",
+            "description": "Develop a classifier that identifies specific failure types like affordance misses, hidden controls, delayed overlays, stale navigation, and result-selection failures based on telemetry from Task 20.",
+            "dependencies": [],
+            "details": "Extend browser-agent telemetry to categorize failures using heuristics on screenshots, DOM state, timings, and selector resolution outcomes. Store classification in run_logs with normalized categories for recovery engine consumption.",
+            "status": "done",
+            "testStrategy": "Inject simulated failures (e.g., hide elements, delay overlays) and verify correct classification in logs with 95% accuracy across 20 test cases.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:28:58.915Z"
+          },
+          {
+            "id": 2,
+            "title": "Design and implement recovery strategy selector",
+            "description": "Create a decision engine that selects and mutates bounded recovery strategies based on classified failure mode, historical success, and remaining budget.",
+            "dependencies": [
+              1
+            ],
+            "details": "Build a strategy matrix mapping failure types to ordered recovery actions (e.g., wait+retry, alternative selector, scroll-into-view). Track per-run budget (step limit, time) and escalate after max attempts. Integrate with site-pattern playbooks.",
+            "status": "done",
+            "testStrategy": "Unit test strategy selection for each failure type; integration test shows strategy mutation and budget respect in mocked runs.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:29:30.326Z"
+          },
+          {
+            "id": 3,
+            "title": "Develop site-pattern playbooks for high-value flows",
+            "description": "Define and integrate playbooks for search-driven explorers, login modals, and submit-confirm patterns with custom recovery sequences.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Store playbooks as YAML in site_maps/{domain}/playbooks/ with failure-specific strategies (e.g., login: clear fields+retry-enter). Load dynamically based on current page URL and failure classification.",
+            "status": "done",
+            "testStrategy": "Validate playbook loading and execution on example.com flows; test recovery success rate >80% on scripted failure injections.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:29:37.677Z"
+          },
+          {
+            "id": 4,
+            "title": "Add budget-aware retry loops with escalation",
+            "description": "Replace generic retries with structured loops that respect time/step budgets, prevent infinite loops, and escalate to operator when exhausted.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "Implement recovery loop in browser-agent with max_attempts per strategy, total budget checks, and circuit breakers. Escalate by pausing run, emitting context to run_logs and live API.",
+            "status": "done",
+            "testStrategy": "Simulate budget exhaustion scenarios; confirm escalation triggers, no infinite loops, and run status updates correctly.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:29:42.529Z"
+          },
+          {
+            "id": 5,
+            "title": "Implement operator-facing recovery context emission",
+            "description": "Emit detailed logs and live UI context explaining failure classification, strategies tried, reasons for choices, and escalation details.",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "Enhance run_logs with structured JSON metadata (tried_strategies, success_rates, next_reason). Update frontend AgentLog and live summary to display recovery history chronologically with failure visuals.",
+            "status": "done",
+            "testStrategy": "Manual review of operator UI during recovery flows; verify context completeness via log parsing and screenshot correlation.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:29:48.743Z"
+          }
+        ],
+        "updatedAt": "2026-03-16T13:29:48.743Z"
+      },
+      {
+        "id": "25",
+        "title": "Build a regression harness and reliability scorecard for the QA agent",
+        "description": "Create a repeatable evaluation loop that runs tricky real-world missions, captures reliability metrics, and prevents regressions in trivial interaction handling from shipping unnoticed.",
+        "details": "Add a regression harness with canonical missions such as explorer search, autocomplete result selection, delayed modal login, expandable disclosure flows, and first-link external navigation. Record mission outcome, time-to-complete, fallback depth, recovery count, and operator-intervention count. Publish a reliability scorecard and use it to gate future changes to the browser agent, runner, and orchestration layers.",
+        "testStrategy": "",
+        "status": "done",
+        "dependencies": [
+          "20",
+          "21",
+          "22",
+          "23",
+          "24"
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create Canonical Mission Fixtures",
+            "description": "Define and implement test mission fixtures for explorer search, autocomplete selection, delayed modal login, expandable disclosures, and first-link external navigation using existing Mission CRUD APIs.",
+            "dependencies": [],
+            "details": "In backend, use POST /missions endpoint to create 5 canonical missions with specific site_urls, goals, and stop_conditions. Store as JSON fixtures in backend/tests/fixtures/canonical_missions.json. Verify creation with GET /missions and ensure they cover tricky interaction styles across real-world sites.",
+            "status": "pending",
+            "testStrategy": "POST each mission via API, confirm 201 response and database insertion. GET /missions lists all 5 with correct goals. Manually trigger one mission to validate it exercises the specified interaction flow.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Implement Automated Runner for Canonical Missions",
+            "description": "Build an automated script to execute all canonical missions using the QA agent, browser agent, and orchestration layers across diverse sites and interaction patterns.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create backend/scripts/run_regression.py that loads fixtures from JSON, loops through each mission ID, triggers execution via existing runner/orchestration, waits for completion, and captures raw run data including logs and outcomes. Support parallel execution for efficiency.",
+            "status": "pending",
+            "testStrategy": "Run script locally, verify all 5 missions start and complete. Check run_logs table has entries for each. Ensure no premature failures on known-good sites.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Develop Reliability Metrics Collection",
+            "description": "Instrument the runner to record mission outcome, time-to-complete, fallback depth, recovery count, and operator-intervention count for each canonical mission execution.",
+            "dependencies": [
+              2
+            ],
+            "details": "Extend run_regression.py to query run_logs, user_interventions, and agent_fallbacks tables post-execution. Compute metrics: outcome (success/fail), time (started_at to completed_at), fallback_depth (max recursion), recovery_count (fallback attempts), intervention_count (user_interventions). Store as JSON in results/{timestamp}/metrics.json.",
+            "status": "done",
+            "testStrategy": "Mock a run with known values: 1 intervention, 2 recoveries, 30s time. Verify metrics JSON matches expected values. Run real mission and inspect computed metrics accuracy against logs.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:45:38.408Z"
+          },
+          {
+            "id": 4,
+            "title": "Build Reliability Scorecard Reporting",
+            "description": "Create a dashboard and CLI tool to aggregate metrics across runs and publish a reliability scorecard that summarizes pass rates, averages, and trends.",
+            "dependencies": [
+              3
+            ],
+            "details": "Extend frontend/app/dashboard/page.tsx to display scorecard table with columns for mission name, success_rate, avg_time, avg_interventions, trend arrows. Add backend/api/scorecard endpoint that reads metrics JSON files or DB aggregates. Include CLI 'python scripts/scorecard.py --latest' for terminal output.",
+            "status": "pending",
+            "testStrategy": "Run regression suite, hit /api/scorecard, verify frontend table populates with correct aggregates. CLI command outputs formatted table matching JSON data. Test with synthetic failing data.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Integrate Regression Harness into CI Pipeline",
+            "description": "Configure scheduled and CI-triggered execution of the regression harness with scorecard gating for browser agent, runner, and orchestration changes.",
+            "dependencies": [
+              4
+            ],
+            "details": "Add GitHub Actions workflow .github/workflows/regression.yml: on pull_request to agents/browser/runner/orchestration paths, run dockerized regression suite, publish scorecard as artifact/check, fail PR if success_rate < 90%. Schedule daily cron run with results emailed or Slack posted.",
+            "status": "done",
+            "testStrategy": "Push change to trigger workflow, verify suite runs all missions, scorecard publishes, PR status reflects gating. Check scheduled run executes and alerts on regressions.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T13:45:38.433Z"
+          }
+        ],
+        "updatedAt": "2026-03-16T13:45:44.998Z"
+      },
+      {
+        "id": "26",
+        "title": "Optimize browser-agent execution speed and live browser responsiveness",
+        "description": "Implement performance optimizations to reduce mission startup time, per-decision latency, preview/stream overhead, and avoidable waits while preserving recovery behavior and operator UX based on execution speed research findings.",
+        "details": "Based on findings in .taskmaster/docs/execution_speed_research.md, implement targeted optimizations across the browser-agent execution pipeline: 1) In backend/controllers/demo_runner.py: Optimize mission initialization by pre-warming browser contexts, implementing connection pooling, and reducing cold-start overhead. Add async initialization patterns and lazy loading for non-critical components. 2) In backend/browser/playwright_runner.py: Reduce per-decision latency by implementing selector caching, optimizing screenshot capture frequency, batching DOM queries, and using faster element location strategies. Add configurable wait timeouts and implement smart polling intervals. 3) In backend/agents/browser_agent.py: Minimize decision overhead by implementing response caching for repeated contexts, optimizing LLM prompt construction, and reducing unnecessary model calls. Add decision result memoization and implement fast-path routing for common actions. 4) In frontend live-console components: Optimize MJPEG stream handling with configurable frame rates, implement client-side buffering, and reduce WebSocket message frequency. Add progressive loading for logs and implement efficient DOM updates. Preserve all existing recovery mechanisms from Task 24, maintain budget-awareness from Task 23, and ensure telemetry from Task 20 continues to capture performance metrics. All optimizations should be configurable via environment variables to allow performance tuning without code changes.",
+        "testStrategy": "Create performance benchmarks measuring: 1) Mission startup time from API call to first browser action (target <5s improvement), 2) Per-decision latency from action trigger to execution (target <2s improvement), 3) MJPEG stream responsiveness and frame rate consistency, 4) WebSocket message delivery latency. Run A/B tests comparing optimized vs baseline performance using identical test missions. Verify all existing recovery behaviors from Task 24 still function correctly. Confirm budget-aware execution from Task 23 operates within new performance parameters. Validate telemetry from Task 20 captures new performance metrics. Test under various load conditions and browser states. Measure memory usage and ensure no performance regressions in concurrent run scenarios. Use automated performance regression tests to prevent future degradation.",
+        "status": "in-progress",
+        "dependencies": [
+          "20",
+          "23",
+          "24"
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Optimize browser-agent LLM decision latency and prompt payload size",
+            "description": "Reduce per-decision latency by optimizing LLM prompt construction, implementing response caching, and minimizing payload size in browser_agent.py",
+            "dependencies": [],
+            "details": "In backend/agents/browser_agent.py: Implement response caching for repeated contexts using LRU cache, optimize LLM prompt construction by removing redundant context and compressing DOM snapshots, add decision result memoization for common action patterns, implement fast-path routing for simple actions like clicks/typing that don't require full LLM reasoning, and reduce unnecessary model calls by batching related decisions where possible.",
+            "status": "done",
+            "testStrategy": "Create benchmarks measuring per-decision latency before/after optimizations, verify cached responses maintain accuracy, test prompt payload size reduction maintains decision quality",
+            "updatedAt": "2026-03-16T18:58:26.484Z",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Eliminate avoidable waits and duplicate completion checks in playwright_runner",
+            "description": "Remove unnecessary waits, optimize element location strategies, and eliminate duplicate completion checks in playwright_runner.py",
+            "dependencies": [],
+            "details": "In backend/browser/playwright_runner.py: Implement selector caching to avoid repeated DOM queries, optimize screenshot capture frequency with configurable intervals, batch DOM queries where possible, use faster element location strategies (prefer CSS selectors over XPath), add configurable wait timeouts instead of fixed delays, implement smart polling intervals that back off exponentially, and eliminate duplicate completion checks by tracking state more efficiently.",
+            "status": "done",
+            "testStrategy": "Measure action execution time before/after changes, verify element location accuracy is maintained, test that completion checks are not duplicated in logs",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T18:59:08.763Z"
+          },
+          {
+            "id": 3,
+            "title": "Reduce MJPEG preview overhead and optimize snapshot broadcasting",
+            "description": "Optimize MJPEG stream handling and reduce redundant snapshot broadcasts in demo_runner.py and browser-viewer frontend",
+            "dependencies": [],
+            "details": "In backend/controllers/demo_runner.py: Implement configurable MJPEG frame rates, add client-side buffering for streams, reduce WebSocket message frequency by batching updates, optimize mission initialization with pre-warmed browser contexts and connection pooling, add async initialization patterns and lazy loading for non-critical components. In frontend browser-viewer components: implement progressive loading for logs, optimize DOM updates to be more efficient, and reduce redundant snapshot requests.",
+            "status": "done",
+            "testStrategy": "Monitor MJPEG stream responsiveness and frame rate consistency, measure WebSocket message frequency reduction, verify mission startup time improvements",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T18:59:12.927Z"
+          },
+          {
+            "id": 4,
+            "title": "Add fast-path configuration knobs in backend config",
+            "description": "Implement configurable performance settings via environment variables in backend/config.py for tuning optimizations",
+            "dependencies": [
+              1,
+              2,
+              3
+            ],
+            "details": "In backend/config.py: Add environment variables for LLM cache size and TTL, screenshot capture intervals, WebSocket message batching size, MJPEG frame rate limits, element location timeout values, smart polling intervals, browser context pool size, and async initialization toggles. Ensure all performance optimizations from previous subtasks can be configured without code changes, with sensible defaults that provide good performance while maintaining stability.",
+            "status": "done",
+            "testStrategy": "Verify all configuration options work as expected, test that default values provide good performance, ensure invalid config values are handled gracefully",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-16T18:58:51.869Z"
+          },
+          {
+            "id": 5,
+            "title": "Create verification benchmarks and performance measurement suite",
+            "description": "Implement comprehensive benchmarks to measure and verify latency improvements across the browser-agent execution pipeline",
+            "dependencies": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "details": "Create performance benchmark suite that measures: mission startup time from API call to first browser action (target <5s improvement), per-decision latency from action trigger to execution (target <2s improvement), MJPEG stream responsiveness and frame rate consistency, WebSocket message delivery performance, and overall mission completion time. Integrate with existing telemetry from Task 20 to capture performance metrics. Include before/after comparison tools and automated regression detection.",
+            "status": "pending",
+            "testStrategy": "Run benchmarks against baseline performance metrics, verify all optimizations show measurable improvements, ensure performance gains don't break existing functionality from Tasks 20, 23, and 24",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-03-16T18:59:12.927Z"
+      },
+      {
+        "id": "27",
+        "title": "Refactor browser agent architecture for AI Snapshot approach with CLI-based interaction model",
+        "description": "Transition from brittle CSS selectors to stable AI Snapshot references, implement token-efficient CLI interaction model, build isolated browser profiles, upgrade to direct Playwright over CDP with SSRF guards, and enhance wait commands with advanced predicates.",
+        "details": "Phase 1 - AI Snapshot Implementation: Replace accessibility tree parsing with AI Snapshot approach using stable numeric or role-based references (aria-ref). Create snapshot capture system that generates stable element identifiers based on semantic roles rather than DOM structure. Implement reference resolution layer that maps AI-generated refs to actual DOM elements. Phase 2 - CLI Interaction Model: Refactor agent communication from massive context chunks to token-efficient CLI commands. Design constrained tool schema with specific action primitives (click_ref, type_text, wait_for, navigate). Implement command parser and executor that translates high-level intents to browser actions. Phase 3 - Browser Profile Isolation: Build separate managed browser profiles for clean test execution vs user session attachment. Implement Chrome DevTools MCP integration for existing session attachment. Create profile management system with proper cleanup and isolation guarantees. Phase 4 - Playwright over CDP: Replace current browser control with direct Playwright execution over Chrome DevTools Protocol. Implement SSRF guards for private network protection. Add network request filtering and validation. Phase 5 - Enhanced Wait Commands: Upgrade static delays to intelligent wait predicates including networkidle detection, specific URL pattern matching, JavaScript predicate evaluation, and element visibility/interactivity checks. Implement timeout handling and fallback strategies.",
+        "testStrategy": "Create comprehensive test suite covering: AI Snapshot reference stability across DOM mutations and page reloads. CLI command parsing and execution accuracy with edge cases. Browser profile isolation verification through concurrent test runs. SSRF protection testing with private network access attempts. Wait command reliability testing with various network conditions and dynamic content. Performance benchmarking comparing old vs new approaches for token efficiency and execution speed. Integration testing with existing telemetry and intervention systems.",
+        "status": "in-progress",
+        "dependencies": [
+          "10",
+          "20",
+          "22",
+          "25"
+        ],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement AI Snapshot capture system with stable element references",
+            "description": "Replace accessibility tree parsing with AI Snapshot approach using stable numeric or role-based references (aria-ref)",
+            "dependencies": [],
+            "details": "Create snapshot capture system that generates stable element identifiers based on semantic roles rather than DOM structure. Implement reference resolution layer that maps AI-generated refs to actual DOM elements. Build aria-ref system for consistent element targeting across page mutations.",
+            "status": "pending",
+            "testStrategy": "Test reference stability across DOM mutations, page reloads, and dynamic content changes. Verify aria-ref mapping accuracy.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Design and implement token-efficient CLI interaction model",
+            "description": "Refactor agent communication from massive context chunks to token-efficient CLI commands with constrained tool schema",
+            "dependencies": [
+              1
+            ],
+            "details": "Design constrained tool schema with specific action primitives (click_ref, type_text, wait_for, navigate). Implement command parser and executor that translates high-level intents to browser actions. Create token-efficient command structure to reduce context overhead.",
+            "status": "pending",
+            "testStrategy": "Test CLI command parsing accuracy, execution reliability, and token efficiency compared to previous approach. Validate edge cases in command interpretation.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Build isolated browser profile management system",
+            "description": "Create separate managed browser profiles for clean test execution vs user session attachment with proper isolation",
+            "dependencies": [],
+            "details": "Build separate managed browser profiles for clean test execution vs user session attachment. Implement Chrome DevTools MCP integration for existing session attachment. Create profile management system with proper cleanup and isolation guarantees between test runs.",
+            "status": "done",
+            "testStrategy": "Verify profile isolation through concurrent test runs. Test session attachment capabilities and cleanup procedures. Validate no cross-contamination between profiles.",
+            "parentId": "undefined",
+            "updatedAt": "2026-03-18T02:05:44.597Z"
+          },
+          {
+            "id": 4,
+            "title": "Replace CDP with direct Playwright execution and implement SSRF guards",
+            "description": "Upgrade from current browser control to direct Playwright execution over Chrome DevTools Protocol with security protections",
+            "dependencies": [
+              3
+            ],
+            "details": "Replace current browser control with direct Playwright execution over Chrome DevTools Protocol. Implement SSRF guards for private network protection. Add network request filtering and validation to prevent unauthorized access to internal resources.",
+            "status": "pending",
+            "testStrategy": "Test SSRF protection with private network access attempts. Verify Playwright integration works correctly. Validate network filtering blocks unauthorized requests.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Implement enhanced wait commands with intelligent predicates",
+            "description": "Upgrade static delays to intelligent wait predicates with networkidle detection, URL pattern matching, and element visibility checks",
+            "dependencies": [
+              2,
+              4
+            ],
+            "details": "Upgrade static delays to intelligent wait predicates including networkidle detection, specific URL pattern matching, JavaScript predicate evaluation, and element visibility/interactivity checks. Implement timeout handling and fallback strategies for robust waiting behavior.",
+            "status": "pending",
+            "testStrategy": "Test wait predicate accuracy across different scenarios. Verify timeout handling and fallback strategies work correctly. Validate networkidle detection and URL pattern matching.",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-03-18T02:05:44.597Z"
+      },
+      {
+        "id": "28",
+        "title": "Implement lease-based control-plane semantics for live agent workflow",
+        "description": "Add lease-based control-plane semantics to the live agent/browser workflow with monotonic sequencing, lease metadata, idempotent intervention handling, stale lease rejection, and telemetry counters.",
+        "details": "Implement a lease-based control-plane system that maintains single-process architecture while adding robust session management: 1) In backend/controllers/demo_runner.py: Add lease generation with monotonic sequence numbers for each run session, implement lease metadata storage on run snapshots including lease_id, sequence_number, and expiry_timestamp. 2) In backend/api/runs.py: Modify intervention endpoints to include request_id for idempotent handling, implement lease validation middleware that rejects stale lease requests, add lease renewal mechanisms for active sessions. 3) In backend/browser/playwright_runner.py: Integrate lease checking into WebSocket intervention handling, implement stale lease rejection with proper error responses, add lease metadata to run state snapshots and acknowledgments. 4) Add telemetry counters in existing telemetry system: track duplicate request counts keyed by request_id, monitor stale lease rejection rates, measure lease renewal frequency and timing. 5) In frontend/components/run-console/: Implement stale-session awareness with automatic session refresh detection, display lease status indicators, handle stale session errors gracefully with user notifications and reconnection prompts. Reuse existing WebSocket infrastructure from Task 3 and run state management from Task 15, extending rather than replacing current systems.",
+        "testStrategy": "Create comprehensive test suite covering lease lifecycle management: verify monotonic sequence generation and lease metadata persistence in run snapshots. Test idempotent intervention handling by sending duplicate requests with same request_id and confirming only one execution. Simulate stale lease scenarios by sending interventions with expired or invalid lease_id and verify proper rejection with telemetry increment. Test WebSocket intervention handling with lease validation, including connection drops and reconnection with lease renewal. Verify frontend stale-session detection by artificially expiring leases and confirming UI shows appropriate warnings and reconnection options. Monitor telemetry counters for duplicate requests and stale rejections during test scenarios. Test concurrent intervention attempts to ensure proper lease-based serialization without breaking existing live control functionality from Task 15.",
+        "status": "in-progress",
+        "dependencies": [
+          "3",
+          "15",
+          "20"
+        ],
+        "priority": "high",
+        "subtasks": [],
+        "updatedAt": "2026-03-22T18:14:05.121Z"
+      }
+    ],
+    "metadata": {
+      "version": "1.0.0",
+      "lastModified": "2026-03-22T18:14:05.124Z",
+      "taskCount": 28,
+      "completedCount": 25,
+      "tags": [
+        "master"
+      ]
+    }
+  }
+}

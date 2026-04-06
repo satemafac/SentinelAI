@@ -1,0 +1,249 @@
+{
+  "site_url": "https://suiscan.xyz",
+  "hostname": "suiscan.xyz",
+  "discovered_at": "2026-03-16T01:58:05.361399+00:00",
+  "pages": [
+    {
+      "url": "https://suiscan.xyz/mainnet/home",
+      "title": "Sui Explorer - Suiscan",
+      "headings": [],
+      "links": [
+        {
+          "label": "/mainnet",
+          "href": "https://suiscan.xyz/mainnet"
+        },
+        {
+          "label": "Home",
+          "href": "https://suiscan.xyz/mainnet/home"
+        },
+        {
+          "label": "Coins",
+          "href": "https://suiscan.xyz/mainnet/coins"
+        },
+        {
+          "label": "Analytics",
+          "href": "https://suiscan.xyz/mainnet/analytics/network"
+        },
+        {
+          "label": "Merkle science on Suiscan",
+          "href": "https://suiscan.xyz/mainnet/news/1392"
+        },
+        {
+          "label": "14.03 15.03",
+          "href": "https://suiscan.xyz/mainnet/analytics/market data/sui price"
+        },
+        {
+          "label": "4,939,089,435",
+          "href": "https://suiscan.xyz/mainnet/txs"
+        },
+        {
+          "label": "11,620,782,665",
+          "href": "https://suiscan.xyz/mainnet/analytics/transactions"
+        },
+        {
+          "label": "14.03 15.03",
+          "href": "https://suiscan.xyz/mainnet/analytics/transactions/daily transactions"
+        },
+        {
+          "label": "211,638,066",
+          "href": "https://suiscan.xyz/mainnet/checkpoints"
+        },
+        {
+          "label": "17",
+          "href": "https://suiscan.xyz/mainnet/analytics/transactions/tps"
+        },
+        {
+          "label": "803",
+          "href": "https://suiscan.xyz/mainnet/analytics/transactions/peak tps"
+        },
+        {
+          "label": "73",
+          "href": "https://suiscan.xyz/mainnet/analytics/transactions/cps"
+        },
+        {
+          "label": "2,385",
+          "href": "https://suiscan.xyz/mainnet/analytics/transactions/peak cps"
+        },
+        {
+          "label": "204,774,287",
+          "href": "https://suiscan.xyz/mainnet/accounts"
+        },
+        {
+          "label": "111",
+          "href": "https://suiscan.xyz/mainnet/validators"
+        },
+        {
+          "label": "100,456,038",
+          "href": "https://suiscan.xyz/mainnet/nfts/new-nfts"
+        },
+        {
+          "label": "253,515",
+          "href": "https://suiscan.xyz/mainnet/packages"
+        }
+      ],
+      "buttons": [],
+      "forms": []
+    },
+    {
+      "url": "https://suiscan.xyz/mainnet/home",
+      "title": "Sui Explorer - Suiscan",
+      "headings": [],
+      "links": [
+        {
+          "label": "/mainnet",
+          "href": "https://suiscan.xyz/mainnet"
+        },
+        {
+          "label": "Home",
+          "href": "https://suiscan.xyz/mainnet/home"
+        },
+        {
+          "label": "Coins",
+          "href": "https://suiscan.xyz/mainnet/coins"
+        },
+        {
+          "label": "Analytics",
+          "href": "https://suiscan.xyz/mainnet/analytics/network"
+        },
+        {
+          "label": "USDC",
+          "href": "https://suiscan.xyz/mainnet/coin/0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC"
+        },
+        {
+          "label": "WAL",
+          "href": "https://suiscan.xyz/mainnet/coin/0x356a26eb9e012a68958082340d4c4116e7f55615cf27affcff209cf0ae544f59::wal::WAL"
+        },
+        {
+          "label": "DEEP",
+          "href": "https://suiscan.xyz/mainnet/coin/0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946c270::deep::DEEP"
+        },
+        {
+          "label": "CETUS",
+          "href": "https://suiscan.xyz/mainnet/coin/0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b::cetus::CETUS"
+        },
+        {
+          "label": "aSUI",
+          "href": "https://suiscan.xyz/mainnet/coin/0x90a75f641859f4d77a4349d67e518e1dd9ecb4fac079e220fa46b7a7f164e0a5::abyss_vault::AToken<0x2::sui::SUI>"
+        },
+        {
+          "label": "stSUI",
+          "href": "https://suiscan.xyz/mainnet/coin/0xd1b72982e40348d069bb1ff701e634c117bb5f741f44dff91e472d3b01461e55::stsui::STSUI"
+        },
+        {
+          "label": "SSR",
+          "href": "https://suiscan.xyz/mainnet/coin/0x79f0b9a0862120619e0ed79690c81be28032b63b2b4fb19226dc81f40fa60d03::SSR::SSR"
+        }
+      ],
+      "buttons": [],
+      "forms": []
+    },
+    {
+      "url": "https://suiscan.xyz/mainnet/coins",
+      "title": "Sui Explorer - Suiscan",
+      "headings": [],
+      "links": [
+        {
+          "label": "/mainnet",
+          "href": "https://suiscan.xyz/mainnet"
+        },
+        {
+          "label": "Home",
+          "href": "https://suiscan.xyz/mainnet/home"
+        },
+        {
+          "label": "Coins",
+          "href": "https://suiscan.xyz/mainnet/coins"
+        },
+        {
+          "label": "Analytics",
+          "href": "https://suiscan.xyz/mainnet/analytics/network"
+        },
+        {
+          "label": "News",
+          "href": "https://suiscan.xyz/newshub"
+        },
+        {
+          "label": "Get Listed",
+          "href": "https://suiscan.xyz/metahub"
+        },
+        {
+          "label": "Branding Assets",
+          "href": "https://suiscan.xyz/branding-assets"
+        },
+        {
+          "label": "Terms of Service",
+          "href": "https://suiscan.xyz/terms-of-service"
+        },
+        {
+          "label": "Privacy Policy",
+          "href": "https://suiscan.xyz/privacy-policy"
+        }
+      ],
+      "buttons": [
+        "1"
+      ],
+      "forms": []
+    },
+    {
+      "url": "https://suiscan.xyz/mainnet/analytics/network",
+      "title": "Sui Explorer - Suiscan",
+      "headings": [],
+      "links": [
+        {
+          "label": "/mainnet",
+          "href": "https://suiscan.xyz/mainnet"
+        },
+        {
+          "label": "Home",
+          "href": "https://suiscan.xyz/mainnet/home"
+        },
+        {
+          "label": "Coins",
+          "href": "https://suiscan.xyz/mainnet/coins"
+        },
+        {
+          "label": "Analytics",
+          "href": "https://suiscan.xyz/mainnet/analytics/network"
+        },
+        {
+          "label": "Network",
+          "href": "https://suiscan.xyz/analytics/network"
+        },
+        {
+          "label": "Market Data",
+          "href": "https://suiscan.xyz/analytics/market data"
+        },
+        {
+          "label": "Transactions",
+          "href": "https://suiscan.xyz/analytics/transactions"
+        },
+        {
+          "label": "Accounts",
+          "href": "https://suiscan.xyz/analytics/accounts"
+        },
+        {
+          "label": "Storage Info",
+          "href": "https://suiscan.xyz/analytics/storage info"
+        },
+        {
+          "label": "Validators",
+          "href": "https://suiscan.xyz/analytics/validators"
+        },
+        {
+          "label": "Objects",
+          "href": "https://suiscan.xyz/analytics/objects"
+        },
+        {
+          "label": "Fees",
+          "href": "https://suiscan.xyz/analytics/fees"
+        },
+        {
+          "label": "News",
+          "href": "https://suiscan.xyz/newshub"
+        }
+      ],
+      "buttons": [],
+      "forms": []
+    }
+  ]
+}

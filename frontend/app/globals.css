@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+:root {
+  --font-display-stack: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-mono-stack: "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --page: #f4f6ef;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-strong: #ffffff;
+  --surface-muted: #ebf0e3;
+  --ink: #18243d;
+  --muted: #637186;
+  --border: rgba(24, 36, 61, 0.12);
+  --accent: #0068ff;
+  --accent-strong: #004dc1;
+  --success: #0d8a60;
+  --warning: #b86c11;
+  --danger: #b53c29;
+  --shadow: 0 20px 60px rgba(24, 36, 61, 0.12);
+  --page-glow:
+    radial-gradient(circle at top left, rgba(0, 104, 255, 0.18), transparent 34%),
+    radial-gradient(circle at 85% 15%, rgba(122, 196, 116, 0.18), transparent 24%),
+    linear-gradient(180deg, #f7f8f3 0%, #eef2e7 100%);
+}
+
+@theme inline {
+  --color-background: var(--page);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-display-stack);
+  --font-mono: var(--font-mono-stack);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--page-glow);
+  color: var(--ink);
+  font-family: var(--font-display-stack);
+}
+
+button,
+input,
+textarea {
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+::selection {
+  background: rgba(0, 104, 255, 0.2);
+}
+
+@layer components {
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+  }
+
+  .panel-soft {
+    background: rgba(255, 255, 255, 0.64);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+  }
+
+  .eyebrow {
+    color: var(--accent-strong);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .text-muted {
+    color: var(--muted);
+  }
+
+  .primary-button {
+    align-items: center;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+    border-radius: 1.15rem;
+    color: white;
+    display: inline-flex;
+    font-weight: 700;
+    gap: 0.65rem;
+    justify-content: center;
+    padding: 1rem 1.35rem;
+    box-shadow: 0 18px 45px rgba(0, 104, 255, 0.2);
+  }
+
+  .primary-button:hover {
+    transform: translateY(-1px);
+  }
+
+  .secondary-button {
+    align-items: center;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 1.15rem;
+    color: var(--ink);
+    display: inline-flex;
+    font-weight: 700;
+    gap: 0.65rem;
+    justify-content: center;
+    padding: 1rem 1.35rem;
+  }
+
+  .input-shell {
+    background: var(--surface-strong);
+    border: 1px solid rgba(24, 36, 61, 0.14);
+    border-radius: 1rem;
+    color: var(--ink);
+    outline: none;
+    width: 100%;
+  }
+
+  .input-shell:focus {
+    border-color: rgba(0, 104, 255, 0.45);
+    box-shadow: 0 0 0 5px rgba(0, 104, 255, 0.1);
+  }
+
+  .status-pill {
+    align-items: center;
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 0.82rem;
+    font-weight: 700;
+    gap: 0.45rem;
+    padding: 0.42rem 0.8rem;
+  }
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sentinel Operator Control</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="panel header-panel">
+        <div>
+          <p class="eyebrow">Sentinel</p>
+          <h1>Operator Control</h1>
+        </div>
+        <span id="connection-pill" class="pill pill-disconnected">Disconnected</span>
+      </header>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>Connection</h2>
+          <button id="resync-button" class="ghost-button" type="button">Resync</button>
+        </div>
+        <label class="field">
+          <span>API Base URL</span>
+          <input id="api-base-input" type="url" placeholder="http://127.0.0.1:8000" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Frontend URL</span>
+          <input id="frontend-base-input" type="url" placeholder="http://127.0.0.1:3000" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Run ID</span>
+          <input id="run-id-input" type="text" placeholder="run-abc123" autocomplete="off" />
+        </label>
+        <div class="button-row">
+          <button id="save-connect-button" class="primary-button" type="button">Save And Connect</button>
+          <button id="open-console-button" class="ghost-button" type="button">Open Run Console</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>Run State</h2>
+          <span id="run-status-text" class="status-copy">No snapshot yet</span>
+        </div>
+        <dl class="facts">
+          <div>
+            <dt>Status</dt>
+            <dd id="status-value">-</dd>
+          </div>
+          <div>
+            <dt>Recovery</dt>
+            <dd id="recovery-value">-</dd>
+          </div>
+          <div>
+            <dt>Session</dt>
+            <dd id="session-value">-</dd>
+          </div>
+          <div>
+            <dt>Step</dt>
+            <dd id="step-value">-</dd>
+          </div>
+          <div class="fact-wide">
+            <dt>Goal</dt>
+            <dd id="goal-value">-</dd>
+          </div>
+          <div class="fact-wide">
+            <dt>Current Step</dt>
+            <dd id="step-label-value">-</dd>
+          </div>
+          <div class="fact-wide">
+            <dt>Handoff Reason</dt>
+            <dd id="handoff-reason-value">-</dd>
+          </div>
+          <div class="fact-wide">
+            <dt>Operator Note</dt>
+            <dd id="operator-note-value">-</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>Operator Actions</h2>
+          <span class="status-copy">Manual checkpoint handling only</span>
+        </div>
+        <label class="field">
+          <span>Note</span>
+          <textarea
+            id="note-input"
+            rows="4"
+            placeholder="Solved checkpoint manually, returned to results page."
+          ></textarea>
+        </label>
+        <div class="button-grid">
+          <button id="take-control-button" class="primary-button" type="button">Take Control</button>
+          <button id="return-button" class="secondary-button" type="button">Return To Agent</button>
+          <button id="send-note-button" class="ghost-button" type="button">Send Note</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>Latest Event</h2>
+          <span id="last-event-time" class="status-copy">-</span>
+        </div>
+        <p id="last-event-message" class="event-message">Waiting for connection.</p>
+      </section>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

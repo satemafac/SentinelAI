@@ -1,0 +1,270 @@
+{
+  "site_url": "https://www.youtube.com/watch?v=jfKfPfyJRdk",
+  "hostname": "www.youtube.com",
+  "discovered_at": "2026-03-16T13:59:33.377487+00:00",
+  "pages": [
+    {
+      "url": "https://www.youtube.com/watch?v=jfKfPfyJRdk",
+      "title": "lofi hip hop radio \ud83d\udcda beats to relax/study to - YouTube",
+      "headings": [],
+      "links": [
+        {
+          "label": "/",
+          "href": "https://www.youtube.com/"
+        }
+      ],
+      "buttons": [
+        "Tap to unmute",
+        "Close",
+        "Play",
+        "Search",
+        "Copy link",
+        "Show cards",
+        "More",
+        "Playlist"
+      ],
+      "forms": [
+        {
+          "action": "/results",
+          "method": null,
+          "fields": [
+            {
+              "name": "search_query",
+              "type": "text",
+              "placeholder": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/",
+      "title": "YouTube",
+      "headings": [],
+      "links": [
+        {
+          "label": "/",
+          "href": "https://www.youtube.com/"
+        },
+        {
+          "label": "Subscriptions",
+          "href": "https://www.youtube.com/feed/subscriptions"
+        },
+        {
+          "label": "You",
+          "href": "https://www.youtube.com/feed/you"
+        },
+        {
+          "label": "History",
+          "href": "https://www.youtube.com/feed/history"
+        },
+        {
+          "label": "Shopping",
+          "href": "https://www.youtube.com/channel/UCkYQyvc_i9hXEo4xic9Hh2g"
+        },
+        {
+          "label": "Music",
+          "href": "https://www.youtube.com/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"
+        },
+        {
+          "label": "Movies & TV",
+          "href": "https://www.youtube.com/feed/storefront"
+        },
+        {
+          "label": "YouTube Premium",
+          "href": "https://www.youtube.com/premium"
+        },
+        {
+          "label": "Report history",
+          "href": "https://www.youtube.com/reporthistory"
+        },
+        {
+          "label": "About",
+          "href": "https://www.youtube.com/about/"
+        },
+        {
+          "label": "Press",
+          "href": "https://www.youtube.com/about/press/"
+        }
+      ],
+      "buttons": [
+        "Back",
+        "Guide",
+        "Skip navigation",
+        "Search",
+        "Search with your voice",
+        "Settings",
+        "Show more",
+        "Show less",
+        "Tap to unmute",
+        "Close",
+        "Play"
+      ],
+      "forms": [
+        {
+          "action": "/results",
+          "method": null,
+          "fields": [
+            {
+              "name": "search_query",
+              "type": "text",
+              "placeholder": "Search"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/feed/subscriptions",
+      "title": "Subscriptions - YouTube",
+      "headings": [],
+      "links": [
+        {
+          "label": "/",
+          "href": "https://www.youtube.com/"
+        },
+        {
+          "label": "Subscriptions",
+          "href": "https://www.youtube.com/feed/subscriptions"
+        },
+        {
+          "label": "You",
+          "href": "https://www.youtube.com/feed/you"
+        },
+        {
+          "label": "History",
+          "href": "https://www.youtube.com/feed/history"
+        },
+        {
+          "label": "Shopping",
+          "href": "https://www.youtube.com/channel/UCkYQyvc_i9hXEo4xic9Hh2g"
+        },
+        {
+          "label": "Music",
+          "href": "https://www.youtube.com/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"
+        },
+        {
+          "label": "Movies & TV",
+          "href": "https://www.youtube.com/feed/storefront"
+        },
+        {
+          "label": "YouTube Premium",
+          "href": "https://www.youtube.com/premium"
+        },
+        {
+          "label": "Report history",
+          "href": "https://www.youtube.com/reporthistory"
+        },
+        {
+          "label": "About",
+          "href": "https://www.youtube.com/about/"
+        },
+        {
+          "label": "Press",
+          "href": "https://www.youtube.com/about/press/"
+        }
+      ],
+      "buttons": [
+        "Back",
+        "Guide",
+        "Skip navigation",
+        "Search",
+        "Search with your voice",
+        "Settings",
+        "Show more",
+        "Show less",
+        "Tap to unmute",
+        "Close"
+      ],
+      "forms": [
+        {
+          "action": "/results",
+          "method": null,
+          "fields": [
+            {
+              "name": "search_query",
+              "type": "text",
+              "placeholder": "Search"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/feed/you",
+      "title": "Library - YouTube",
+      "headings": [],
+      "links": [
+        {
+          "label": "/",
+          "href": "https://www.youtube.com/"
+        },
+        {
+          "label": "Subscriptions",
+          "href": "https://www.youtube.com/feed/subscriptions"
+        },
+        {
+          "label": "You",
+          "href": "https://www.youtube.com/feed/you"
+        },
+        {
+          "label": "History",
+          "href": "https://www.youtube.com/feed/history"
+        },
+        {
+          "label": "Shopping",
+          "href": "https://www.youtube.com/channel/UCkYQyvc_i9hXEo4xic9Hh2g"
+        },
+        {
+          "label": "Music",
+          "href": "https://www.youtube.com/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"
+        },
+        {
+          "label": "Movies & TV",
+          "href": "https://www.youtube.com/feed/storefront"
+        },
+        {
+          "label": "YouTube Premium",
+          "href": "https://www.youtube.com/premium"
+        },
+        {
+          "label": "Report history",
+          "href": "https://www.youtube.com/reporthistory"
+        },
+        {
+          "label": "About",
+          "href": "https://www.youtube.com/about/"
+        },
+        {
+          "label": "Press",
+          "href": "https://www.youtube.com/about/press/"
+        }
+      ],
+      "buttons": [
+        "Back",
+        "Guide",
+        "Skip navigation",
+        "Search",
+        "Search with your voice",
+        "Settings",
+        "Show more",
+        "Show less",
+        "Tap to unmute",
+        "Close"
+      ],
+      "forms": [
+        {
+          "action": "/results",
+          "method": null,
+          "fields": [
+            {
+              "name": "search_query",
+              "type": "text",
+              "placeholder": "Search"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
